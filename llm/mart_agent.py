@@ -20,6 +20,8 @@ import sys
 import threading
 import time
 
+import requests
+
 from fc_b_tools_api import answer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,6 +29,7 @@ ITEMS_PATH = os.environ.get("MART_ITEMS", os.path.join(HERE, "..", "items.json")
 MAX_QTY = 5             # 한 번에 담고 뺄 수 있는 최대 수량
 CONFIRM_TIMEOUT = 15    # 결제 확인 버튼을 기다리는 시간 (초)
 GATE_OPEN_SEC = 3       # 차단봉을 올려 두는 시간 (초)
+KEEP_TURNS = 4          # LLM에 넘기는 최근 대화 수 (손님 말 기준). 길면 context(-c)를 넘어 서버가 거부한다
 DISCOUNTS = {}          # 할인 규칙. 예: {"bottle": (2, 500)} = 음료 2개 이상이면 500원 할인
 
 
@@ -163,7 +166,7 @@ NAME_DESC = "품목 코드. " + ", ".join(f"{k}={v['name']}" for k, v in ITEMS.i
 TOOLS = [
     {"type": "function", "function": {
         "name": "scan_item",
-        "description": "계산대 카메라로 올려진 물건을 인식한다. 손님이 스캔·인식을 요청하거나, 인식 결과에 따라 행동하라고 할 때 먼저 호출한다.",
+        "description": "계산대 카메라로 올려진 물건을 인식한다. 손님이 품목 이름 없이 '스캔해줘', '이거 담아줘'처럼 올려 놓은 물건을 가리킬 때만 호출한다. 품목 이름을 말하면 호출하지 않는다.",
         "parameters": {"type": "object", "properties": {}}}},
     {"type": "function", "function": {
         "name": "add_item",
@@ -171,14 +174,14 @@ TOOLS = [
         "parameters": {"type": "object", "properties": {
             "name": {"type": "string", "enum": NAME_ENUM, "description": NAME_DESC},
             "qty": {"type": "integer", "minimum": 1, "maximum": MAX_QTY, "description": f"수량(1~{MAX_QTY}). 말하지 않으면 1"}},
-            "required": ["name", "qty"]}}},
+                       "required": ["name", "qty"]}}},
     {"type": "function", "function": {
         "name": "remove_item",
         "description": "장바구니에서 품목을 뺀다.",
         "parameters": {"type": "object", "properties": {
             "name": {"type": "string", "enum": NAME_ENUM, "description": NAME_DESC},
             "qty": {"type": "integer", "minimum": 1, "maximum": MAX_QTY, "description": f"뺄 수량(1~{MAX_QTY}). 말하지 않으면 1"}},
-            "required": ["name", "qty"]}}},
+                       "required": ["name", "qty"]}}},
     {"type": "function", "function": {
         "name": "get_cart",
         "description": "장바구니에 담긴 품목과 합계 금액을 확인한다. 가격·합계·담긴 물건을 물으면 호출한다.",
@@ -192,21 +195,25 @@ TOOLS = [
         "description": "부저를 울린다. 인식 실패 알림이나 경고에 쓴다.",
         "parameters": {"type": "object", "properties": {
             "times": {"type": "integer", "minimum": 1, "maximum": 5, "description": "울릴 횟수(1~5)"}},
-            "required": ["times"]}}},
+                       "required": ["times"]}}},
     {"type": "function", "function": {
         "name": "clear_cart",
         "description": "장바구니를 모두 비운다. 손님이 전부 취소하라고 할 때 쓴다.",
         "parameters": {"type": "object", "properties": {}}}},
 ]
 
-ITEM_LINES = "\n".join(f"- {k}: {v['name']} {won(v['price'])}" for k, v in ITEMS.items())
+ITEM_LINES = "\n".join(
+    f"- {k}: {v['name']} {won(v['price'])}" + (f" (다른 이름: {', '.join(v['aliases'])})" if v.get("aliases") else "")
+    for k, v in ITEMS.items())
 SYSTEM_PROMPT = f"""너는 무인 마트 계산대의 도우미다. 계산대에는 카메라, 확인 버튼, 부저, 출구 차단봉이 있다.
-판매 품목(품목 코드: 이름 가격):
+판매 품목(품목 코드: 이름 가격, 손님이 부르는 다른 이름):
 {ITEM_LINES}
 규칙:
 - 장바구니·결제·부저는 반드시 도구로 처리하고, 도구 결과를 확인한 뒤 한국어로 짧게 답하라.
 - 도구의 name 인자에는 한국어 이름이 아니라 품목 코드를 쓴다.
+- 손님이 품목 이름을 말하면 scan_item 없이 바로 add_item이나 remove_item을 호출한다. 수량을 말하지 않으면 1이다.
 - 손님이 말한 수량은 바꾸지 말고 그대로 넘겨라. 범위 검사는 시스템이 한다.
+- 답할 때는 도구 결과의 합계 금액을 함께 알려 준다.
 - "[이벤트]"로 시작하는 입력은 센서가 보낸 상황이다.
   - 스캔 결과 → 그 품목을 1개 담는다.
   - 스캔 실패 → 부저를 1번 울리고 다시 올려 달라고 안내한다.
@@ -331,8 +338,21 @@ class Agent:
 
     def handle(self, text):
         """손님 말 또는 이벤트 문장을 받아 답변 문장을 돌려준다."""
+        self._trim()
+        before = len(self.messages)
         self.messages.append({"role": "user", "content": text})
-        return answer(self.url, self.messages, TOOLS, self.functions, self.show_json)
+        try:
+            return answer(self.url, self.messages, TOOLS, self.functions, self.show_json)
+        except requests.RequestException as e:  # 서버가 꺼졌거나 죽었을 때 프로그램 전체가 멈추지 않게
+            del self.messages[before:]
+            print("   LLM 서버 오류:", e)
+            return "죄송합니다. 잠시 후 다시 말씀해 주세요."
+
+    def _trim(self):
+        """오래된 대화를 지워 context 길이를 넘지 않게 한다. user 메시지 단위로 잘라 도구 호출 쌍이 깨지지 않는다."""
+        users = [i for i, msg in enumerate(self.messages) if msg["role"] == "user"]
+        if len(users) >= KEEP_TURNS:
+            self.messages = self.messages[:1] + self.messages[users[-(KEEP_TURNS - 1)]:]
 
     def has_unpaid(self):
         """장바구니에 결제 안 한 품목이 있으면 True (손님 이탈 판단용)."""

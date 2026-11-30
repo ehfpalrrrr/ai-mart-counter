@@ -39,7 +39,7 @@ docker run -d --name fc_llm \
   -v "$HOME/.cache/huggingface:/data/models/huggingface" \
   -v "$HOME/models:/models" \
   "$IMAGE" \
-  llama-server $ARGS --jinja -c 4096 -ngl 99 --port 8080 > /dev/null || exit 1
+  llama-server $ARGS --jinja -c 8192 -ngl 99 --port 8080 > /dev/null || exit 1
 
 echo "서버를 시작합니다: $1  (처음 실행할 때는 모델을 내려받느라 몇 분 걸릴 수 있습니다)"
 for i in $(seq 1 120); do
