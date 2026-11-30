@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+.idea/
+*.gguf
+*.engine
+*.onnx
+__pycache__/

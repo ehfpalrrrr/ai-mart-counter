@@ -1,0 +1,5 @@
+[
+  {"coco": "bottle", "name": "음료", "price": 1500, "aliases": ["음료수", "물", "병", "생수"]},
+  {"coco": "cup", "name": "컵", "price": 1000, "aliases": ["종이컵", "머그컵"]},
+  {"coco": "banana", "name": "바나나", "price": 2000, "aliases": ["바나나 한 송이"]}
+]
