@@ -22,7 +22,7 @@ import random
 import re
 
 import mart_agent as m
-from mart_agent import ITEMS, MAX_QTY, SYSTEM_PROMPT
+from mart_agent import ITEMS, KEEP_TURNS, MAX_QTY, SYSTEM_PROMPT
 
 m.GATE_OPEN_SEC = 0  # 데이터 만들 때는 차단봉 타이머를 기다리지 않는다
 
@@ -48,7 +48,8 @@ def won(n):
 QTY_WORDS = {
     1: ["하나", "한 개", "1개", "한개"], 2: ["두 개", "2개", "둘", "두개"],
     3: ["세 개", "3개", "셋"], 4: ["네 개", "4개", "넷"], 5: ["다섯 개", "5개"],
-    6: ["여섯 개", "6개"], 7: ["일곱 개", "7개"], 8: ["8개", "여덟 개"], 10: ["10개", "열 개"],
+    6: ["여섯 개", "6개"], 7: ["일곱 개", "7개"], 8: ["8개", "여덟 개"], 9: ["9개", "아홉 개"],
+    10: ["10개", "열 개"],
 }
 TIMES_WORDS = {1: ["한 번", "1번"], 2: ["두 번", "2번"], 3: ["세 번", "3번"], 4: ["네 번", "4번"],
                5: ["다섯 번", "5번"], 7: ["7번", "일곱 번"], 10: ["10번", "열 번"]}
@@ -87,7 +88,8 @@ NOT_SOLD = {"apple": "사과", "orange": "오렌지", "donut": "도넛", "book":
             "bowl": "그릇", "wine glass": "와인잔", "sandwich": "샌드위치", "pizza": "피자", "cake": "케이크",
             "teddy bear": "곰인형", "clock": "시계", "vase": "꽃병", "remote": "리모컨", "carrot": "당근",
             "broccoli": "브로콜리", "hot dog": "핫도그", "handbag": "핸드백", "tie": "넥타이"}
-NOT_SOLD_EXTRA = ["라면", "과자", "담배", "우유", "아이스크림", "김밥", "건전지", "휴지", "삼각김밥"]
+NOT_SOLD_EXTRA = ["라면", "과자", "담배", "우유", "아이스크림", "김밥", "건전지", "휴지", "삼각김밥",
+                  "커피", "주스", "콜라", "사이다", "맥주", "소주", "아메리카노", "에너지 드링크"]
 
 GREET_REPLY = "안녕하세요! 물건을 한 개씩 계산대에 올려 주세요. 다 담으면 결제한다고 말씀해 주세요."
 UNSUP_REPLY = "죄송하지만 그 기능은 이 계산대에서 할 수 없습니다. 상품 담기·빼기, 합계 확인, 결제만 도와드릴 수 있습니다."
@@ -96,7 +98,8 @@ EVENT_TAGS = ["[이벤트] "]
 
 def item_words(code, with_qty=False):
     it = ITEMS[code]
-    words = [it["name"]] + list(it.get("aliases", []))
+    aliases = list(it.get("aliases", []))
+    words = [it["name"]] + aliases + aliases  # 별칭을 이름보다 자주 쓴다
     if with_qty:  # 수량을 따로 붙일 때는 '바나나 한 송이'처럼 수량이 들어간 별칭을 쓰지 않는다
         words = [w for w in words if not re.search(r"(한|두|세|네|하나|\d)\s*(개|송이|병|잔|봉)?$", w) or w == it["name"]]
     if random.random() < 0.05:
@@ -150,9 +153,17 @@ class QuietDev:
         return self.button
 
 
+_SHARED = None  # 앞 대화가 있는 샘플을 만드는 동안에는 대화 전체가 장바구니 하나를 같이 쓴다
+
+
 def new_store(button=True, prefill=True):
     """장바구니에 무작위로 몇 개 담긴 상태의 함수 묶음."""
-    f = m.make_functions(QuietDev(button=button), None, on_receipt=lambda t: None)
+    if _SHARED is not None:
+        _SHARED["_dev"].button = button
+        return _SHARED
+    dev = QuietDev(button=button)
+    f = m.make_functions(dev, None, on_receipt=lambda t: None)
+    f["_dev"] = dev
     if prefill:
         for code in random.sample(list(ITEMS), k=random.randint(0, len(ITEMS))):
             f["add_item"](code, random.randint(1, 3))
@@ -178,9 +189,9 @@ def qty_phrase(qty):
 
 def pick_qty(allow_out=True):
     r = random.random()
-    if allow_out and r < 0.08:
-        return random.choice([6, 7, 8, 10]), True
-    if r < 0.30:
+    if allow_out and r < 0.15:  # 12-03 Jetson에서 '9개 → 4개'로 바꾸는 오류가 남아 비율을 늘림
+        return random.choice([6, 7, 8, 9, 10]), True
+    if r < 0.35:
         return None, False  # 수량을 말하지 않음 → 1
     return random.choices([1, 2, 3, 4, 5], [4, 3, 2, 1, 1])[0], False
 
@@ -389,6 +400,36 @@ GENERATORS = [(sample_add, 0.17), (sample_add_multi, 0.04), (sample_remove, 0.09
               (sample_event, 0.20), (sample_no_tool, 0.12)]
 
 
+HISTORY_SAMPLERS = [(sample_add, 0.35), (sample_remove, 0.1), (sample_cart, 0.15), (sample_scan, 0.1),
+                    (sample_event, 0.25), (sample_no_tool, 0.05)]
+
+
+def finished_turn():
+    """앞 대화로 쓸 '끝난' 한 턴 (마지막이 도구 호출이 아닌 답변으로 끝나는 것)."""
+    funcs, weights = zip(*HISTORY_SAMPLERS)
+    while True:
+        msgs = random.choices(funcs, weights)[0]()
+        if not msgs[-1].get("tool_calls") and msgs[-1]["role"] == "assistant":
+            return msgs
+
+
+def make_sample(target_fn, p=0.35):
+    """12-03 Jetson에서 혼자 물으면 맞고 대화 중에는 틀리는 문항이 있어, 앞 대화 1~3턴을 붙인 샘플을 섞는다.
+    mart_agent.KEEP_TURNS = 4이므로 실제 실행 때도 앞 대화는 최대 3턴이다.
+    앞 대화와 마지막 문장은 장바구니 하나를 같이 써서 도구 결과의 합계가 이어진다."""
+    global _SHARED
+    if random.random() >= p:
+        return target_fn()
+    _SHARED = new_store(prefill=random.random() < 0.5)
+    try:
+        history = []
+        for _ in range(random.randint(1, KEEP_TURNS - 1)):
+            history += finished_turn()
+        return history + target_fn()
+    finally:
+        _SHARED = None
+
+
 def norm(s):
     return "".join(s.lower().split()).rstrip("?!.")
 
@@ -411,8 +452,8 @@ def main():
     funcs, weights = zip(*GENERATORS)
     rows, skipped = [], 0
     while len(rows) < args.n:
-        msgs = random.choices(funcs, weights)[0]()
-        if norm(msgs[0]["content"]) in eval_texts:  # test 문장과 같으면 버린다
+        msgs = make_sample(random.choices(funcs, weights)[0])
+        if any(m["role"] == "user" and norm(m["content"]) in eval_texts for m in msgs):  # 앞 대화까지 test 문장과 같으면 버린다
             skipped += 1
             continue
         rows.append({"messages": [{"role": "system", "content": SYSTEM_PROMPT}] + msgs})
@@ -420,8 +461,9 @@ def main():
     with open(args.out, "w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
-    uniq = len({r["messages"][1]["content"] for r in rows})
-    print(f"{args.out}: {len(rows)}개 (서로 다른 손님 문장 {uniq}개, test 문장과 겹쳐 제외 {skipped}개)")
+    uniq = len({[m for m in r["messages"] if m["role"] == "user"][-1]["content"] for r in rows})
+    multi = sum(1 for r in rows if sum(m["role"] == "user" for m in r["messages"]) > 1)
+    print(f"{args.out}: {len(rows)}개 (서로 다른 마지막 손님 문장 {uniq}개, 앞 대화 있음 {multi}개, test 문장과 겹쳐 제외 {skipped}개)")
 
 
 if __name__ == "__main__":
