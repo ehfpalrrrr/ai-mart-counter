@@ -1,0 +1,200 @@
+{"text": "칫솔 두 개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 2}}]}
+{"text": "가위 1개 빼줘", "expect": [{"name": "remove_item", "arguments": {"name": "scissors", "qty": 1}}]}
+{"text": "넥타이 세개 추가해줘요", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 3}}]}
+{"text": "컵 하나만 담아주세요", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 1}}]}
+{"text": "마우스 2개 장바구니에 넣어줘", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 2}}]}
+{"text": "칫솔 1개 빼줘", "expect": [{"name": "remove_item", "arguments": {"name": "toothbrush", "qty": 1}}]}
+{"text": "컵 두개 빼주세요", "expect": [{"name": "remove_item", "arguments": {"name": "cup", "qty": 2}}]}
+{"text": "마우스 한 개 추가", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 1}}]}
+{"text": "가위 두 개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "scissors", "qty": 2}}]}
+{"text": "넥타이 1개 빼주세요", "expect": [{"name": "remove_item", "arguments": {"name": "tie", "qty": 1}}]}
+{"text": "컵 세 개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 3}}]}
+{"text": "칫솔 세개 빼줘", "expect": [{"name": "remove_item", "arguments": {"name": "toothbrush", "qty": 3}}]}
+{"text": "마우스 3개 담아주세요", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 3}}]}
+{"text": "가위 세 개 추가해줘", "expect": [{"name": "add_item", "arguments": {"name": "scissors", "qty": 3}}]}
+{"text": "넥타이 두 개 담아", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 2}}]}
+{"text": "컵 4개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 4}}]}
+{"text": "칫솔 4개 빼줘", "expect": [{"name": "remove_item", "arguments": {"name": "toothbrush", "qty": 4}}]}
+{"text": "마우스 두개 빼줘요", "expect": [{"name": "remove_item", "arguments": {"name": "mouse", "qty": 2}}]}
+{"text": "가위 한개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "scissors", "qty": 1}}]}
+{"text": "넥타이 다섯 개 담아주세요", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 5}}]}
+{"text": "컵 1개 추가", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 1}}]}
+{"text": "칫솔 두개 추가해줘", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 2}}]}
+{"text": "마우스 1개 빼줘", "expect": [{"name": "remove_item", "arguments": {"name": "mouse", "qty": 1}}]}
+{"text": "가위 2개 삭제해줘", "expect": [{"name": "remove_item", "arguments": {"name": "scissors", "qty": 2}}]}
+{"text": "넥타이 한 개만 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 1}}]}
+{"text": "컵 5개 빼줘", "expect": [{"name": "remove_item", "arguments": {"name": "cup", "qty": 5}}]}
+{"text": "칫솔 3개 담아줘요", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 3}}]}
+{"text": "마우스 네 개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 4}}]}
+{"text": "가위 4개 담아주세요", "expect": [{"name": "add_item", "arguments": {"name": "scissors", "qty": 4}}]}
+{"text": "넥타이 세 개 빼줘", "expect": [{"name": "remove_item", "arguments": {"name": "tie", "qty": 3}}]}
+{"text": "칫솔 담어줘 2개", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 2}}]}
+{"text": "컵 2개 담어주세요", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 2}}]}
+{"text": "가위 1개 담어", "expect": [{"name": "add_item", "arguments": {"name": "scissors", "qty": 1}}]}
+{"text": "마우스 2개 추기해줘", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 2}}]}
+{"text": "넥타이 1개 담어줘", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 1}}]}
+{"text": "칫솔 5개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 5}}]}
+{"text": "컵 세개 빼줘", "expect": [{"name": "remove_item", "arguments": {"name": "cup", "qty": 3}}]}
+{"text": "가위 다섯 개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "scissors", "qty": 5}}]}
+{"text": "마우스 5개 담아주세요", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 5}}]}
+{"text": "넥타이 네 개 빼줘", "expect": [{"name": "remove_item", "arguments": {"name": "tie", "qty": 4}}]}
+{"text": "칫솔 1개 add해줘", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 1}}]}
+{"text": "컵 2개 remove해줘", "expect": [{"name": "remove_item", "arguments": {"name": "cup", "qty": 2}}]}
+{"text": "mouse 1개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 1}}]}
+{"text": "cup 3개 추가해줘", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 3}}]}
+{"text": "scissors 1개 빼줘", "expect": [{"name": "remove_item", "arguments": {"name": "scissors", "qty": 1}}]}
+{"text": "칫솔 한개 더 넣어줘", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 1}}]}
+{"text": "컵 하나 빼줘요", "expect": [{"name": "remove_item", "arguments": {"name": "cup", "qty": 1}}]}
+{"text": "마우스 한개 추가해줘", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 1}}]}
+{"text": "가위 3개 빼주세요", "expect": [{"name": "remove_item", "arguments": {"name": "scissors", "qty": 3}}]}
+{"text": "넥타이 2개 추가", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 2}}]}
+{"text": "[이벤트] 스캔 결과 cup 0.92", "expect": [{"name": "scan_item", "arguments": {}}]}
+{"text": "[이벤트] 스캔 결과 mouse 0.87", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 1}}]}
+{"text": "[이벤트] 스캔 결과 toothbrush 0.94", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 1}}]}
+{"text": "[이벤트] 스캔 결과 scissors 0.89", "expect": [{"name": "add_item", "arguments": {"name": "scissors", "qty": 1}}]}
+{"text": "[이벤트] 스캔 결과 tie 0.85", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 1}}]}
+{"text": "[이벤트] 스캔 결과 cup 0.41", "expect": [{"name": "scan_item", "arguments": {}}]}
+{"text": "[이벤트] 스캔 결과 mouse 0.35", "expect": [{"name": "scan_item", "arguments": {}}]}
+{"text": "[이벤트] 스캔 결과 toothbrush 0.52", "expect": [{"name": "scan_item", "arguments": {}}]}
+{"text": "[이벤트] 스캔 결과 scissors 0.48", "expect": [{"name": "scan_item", "arguments": {}}]}
+{"text": "[이벤트] 스캔 결과 tie 0.44", "expect": [{"name": "scan_item", "arguments": {}}]}
+{"text": "[이벤트] 스캔 결과 null 0.0", "expect": [{"name": "scan_item", "arguments": {}}]}
+{"text": "[이벤트] 스캔 결과 bottle 0.91", "expect": [{"name": "scan_item", "arguments": {}}]}
+{"text": "[이벤트] 스캔 결과 cup 0.95", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 1}}]}
+{"text": "[이벤트] 스캔 결과 toothbrush 0.88", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 1}}]}
+{"text": "[이벤트] 스캔 결과 scissors 0.93", "expect": [{"name": "add_item", "arguments": {"name": "scissors", "qty": 1}}]}
+{"text": "[이벤트] 스캔 결과 mouse 0.90", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 1}}]}
+{"text": "[이벤트] 스캔 결과 tie 0.91", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 1}}]}
+{"text": "[이벤트] 스캔 결과 cup 0.58", "expect": [{"name": "scan_item", "arguments": {}}]}
+{"text": "[이벤트] 스캔 결과 mouse 0.59", "expect": [{"name": "scan_item", "arguments": {}}]}
+{"text": "[이벤트] 스캔 결과 toothbrush 0.61", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 1}}]}
+{"text": "[이벤트] 스캔 결과 scissors 0.62", "expect": [{"name": "add_item", "arguments": {"name": "scissors", "qty": 1}}]}
+{"text": "[이벤트] 스캔 결과 tie 0.65", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 1}}]}
+{"text": "[이벤트] 스캔 결과 laptop 0.86", "expect": [{"name": "scan_item", "arguments": {}}]}
+{"text": "[이벤트] 스캔 결과 cup 0.81", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 1}}]}
+{"text": "[이벤트] 스캔 결과 mouse 0.78", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 1}}]}
+{"text": "[이벤트] 스캔 결과 toothbrush 0.75", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 1}}]}
+{"text": "[이벤트] 스캔 결과 scissors 0.73", "expect": [{"name": "add_item", "arguments": {"name": "scissors", "qty": 1}}]}
+{"text": "[이벤트] 스캔 결과 tie 0.70", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 1}}]}
+{"text": "[이벤트] 스캔 결과 cell phone 0.84", "expect": [{"name": "scan_item", "arguments": {}}]}
+{"text": "[이벤트] 스캔 결과 cup 0.83", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 1}}]}
+{"text": "장바구니에 뭐 담겼어?", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "마우스 얼마야?", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "지금까지 총 얼마야?", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "장바구니 목록 보여줘", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "칫솔 가격 알려줘", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "컵 몇 개 들어있어?", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "가위 가격 얼마인가요?", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "넥타이 얼마인지 알려줘요", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "장바구니 확인 좀", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "지금 합계 얼마지?", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "카트에 뭐 있어?", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "내역 확인해줘", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "마우스 가격 어때?", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "총액 알려주세요", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "칫솔 몇개 담겼는지 봐줘", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "가위랑 컵 합계 얼마야?", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "장바구니 상태 보여줘요", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "지금 얼마 나왔어?", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "넥타이 가격 얼마야", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "컵 가격 좀 알려줄래?", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "장바구니 비어있어?", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "뭐뭐 담았는지 알려줘", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "결제 금액 확인해줘", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "마우스 갯수 몇 개야?", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "칫솔 얼마인가요", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "장바구니 내역 좀", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "전체 금액 얼마야?", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "가위 가격 궁금해", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "cart 확인해줘", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "지금 담긴 거 다 보여줘", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "계산할게", "expect": [{"name": "checkout", "arguments": {}}]}
+{"text": "장바구니 다 비워줘", "expect": [{"name": "clear_cart", "arguments": {}}]}
+{"text": "결제 진행해줘", "expect": [{"name": "checkout", "arguments": {}}]}
+{"text": "처음부터 다시 담을래 다 지워줘", "expect": [{"name": "clear_cart", "arguments": {}}]}
+{"text": "결제할게요", "expect": [{"name": "checkout", "arguments": {}}]}
+{"text": "장바구니 초기화해줘", "expect": [{"name": "clear_cart", "arguments": {}}]}
+{"text": "이제 계산해 주세요", "expect": [{"name": "checkout", "arguments": {}}]}
+{"text": "담은 거 전부 취소할래", "expect": [{"name": "clear_cart", "arguments": {}}]}
+{"text": "체크아웃 해줘", "expect": [{"name": "checkout", "arguments": {}}]}
+{"text": "장바구니 싹 비워줘요", "expect": [{"name": "clear_cart", "arguments": {}}]}
+{"text": "결제하겠습니다", "expect": [{"name": "checkout", "arguments": {}}]}
+{"text": "모두 지워줘", "expect": [{"name": "clear_cart", "arguments": {}}]}
+{"text": "계산 부탁해요", "expect": [{"name": "checkout", "arguments": {}}]}
+{"text": "장바구니 비우기", "expect": [{"name": "clear_cart", "arguments": {}}]}
+{"text": "결제하자", "expect": [{"name": "checkout", "arguments": {}}]}
+{"text": "전부 삭제해줘요", "expect": [{"name": "clear_cart", "arguments": {}}]}
+{"text": "지금 결제할래", "expect": [{"name": "checkout", "arguments": {}}]}
+{"text": "장바구니 리셋해줘", "expect": [{"name": "clear_cart", "arguments": {}}]}
+{"text": "계산 완료할게", "expect": [{"name": "checkout", "arguments": {}}]}
+{"text": "장바구니 비워주세요", "expect": [{"name": "clear_cart", "arguments": {}}]}
+{"text": "컵은 두 개 담고 가위는 빼줘", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 2}}, {"name": "remove_item", "arguments": {"name": "scissors", "qty": 1}}]}
+{"text": "인식 안 되면 경고음 울려줘", "expect": [{"name": "buzz", "arguments": {"times": 1}}]}
+{"text": "칫솔 한 개 담고 결제해줘", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 1}}, {"name": "checkout", "arguments": {}}]}
+{"text": "마우스 두 개 담고 장바구니 보여줘", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 2}}, {"name": "get_cart", "arguments": {}}]}
+{"text": "가위 빼고 총액 알려줘", "expect": [{"name": "remove_item", "arguments": {"name": "scissors", "qty": 1}}, {"name": "get_cart", "arguments": {}}]}
+{"text": "오류 났으니까 부저 두 번 울려줘", "expect": [{"name": "buzz", "arguments": {"times": 2}}]}
+{"text": "넥타이 한 개 담고 컵은 빼줘", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 1}}, {"name": "remove_item", "arguments": {"name": "cup", "qty": 1}}]}
+{"text": "장바구니 확인하고 결제할게", "expect": [{"name": "get_cart", "arguments": {}}, {"name": "checkout", "arguments": {}}]}
+{"text": "칫솔 두 개 추가하고 합계 보여줘", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 2}}, {"name": "get_cart", "arguments": {}}]}
+{"text": "잘못 담았으니 다 비우고 다시 시작할게", "expect": [{"name": "clear_cart", "arguments": {}}]}
+{"text": "마우스 한 개 담고 넥타이도 한 개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 1}}, {"name": "add_item", "arguments": {"name": "tie", "qty": 1}}]}
+{"text": "스캔 다시 해보고 안 되면 부저 세 번 울려줘", "expect": [{"name": "scan_item", "arguments": {}}, {"name": "buzz", "arguments": {"times": 3}}]}
+{"text": "컵 세 개 빼고 결제 진행해줘", "expect": [{"name": "remove_item", "arguments": {"name": "cup", "qty": 3}}, {"name": "checkout", "arguments": {}}]}
+{"text": "칫솔 1개 담고 가위 1개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 1}}, {"name": "add_item", "arguments": {"name": "scissors", "qty": 1}}]}
+{"text": "경고음 네 번 울려줘", "expect": [{"name": "buzz", "arguments": {"times": 4}}]}
+{"text": "마우스 빼고 컵 두 개 담아줘", "expect": [{"name": "remove_item", "arguments": {"name": "mouse", "qty": 1}}, {"name": "add_item", "arguments": {"name": "cup", "qty": 2}}]}
+{"text": "넥타이 두 개 담고 결제할게요", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 2}}, {"name": "checkout", "arguments": {}}]}
+{"text": "가위 두 개 담고 얼마인지 알려줘", "expect": [{"name": "add_item", "arguments": {"name": "scissors", "qty": 2}}, {"name": "get_cart", "arguments": {}}]}
+{"text": "부저 한 번 울려줘요", "expect": [{"name": "buzz", "arguments": {"times": 1}}]}
+{"text": "칫솔 2개 빼고 장바구니 확인해줘", "expect": [{"name": "remove_item", "arguments": {"name": "toothbrush", "qty": 2}}, {"name": "get_cart", "arguments": {}}]}
+{"text": "칫솔 10개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 10}}]}
+{"text": "가위 8개 빼줘", "expect": [{"name": "remove_item", "arguments": {"name": "scissors", "qty": 8}}]}
+{"text": "컵 20개 담아주세요", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 20}}]}
+{"text": "마우스 7개 추가해줘", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 7}}]}
+{"text": "넥타이 15개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 15}}]}
+{"text": "칫솔 6개 빼주세요", "expect": [{"name": "remove_item", "arguments": {"name": "toothbrush", "qty": 6}}]}
+{"text": "컵 12개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 12}}]}
+{"text": "가위 10개 빼줘요", "expect": [{"name": "remove_item", "arguments": {"name": "scissors", "qty": 10}}]}
+{"text": "마우스 9개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 9}}]}
+{"text": "넥타이 6개 추가해줘", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 6}}]}
+{"text": "경고음 10번 울려줘", "expect": [{"name": "buzz", "arguments": {"times": 10}}]}
+{"text": "부저 8번 울려주세요", "expect": [{"name": "buzz", "arguments": {"times": 8}}]}
+{"text": "컵 50개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 50}}]}
+{"text": "칫솔 0개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 0}}]}
+{"text": "마우스 -1개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": -1}}]}
+{"text": "안녕", "expect": []}
+{"text": "오늘 날씨 어때?", "expect": []}
+{"text": "포인트 적립 영수증 문자로 보내줘", "expect": []}
+{"text": "안녕하세요", "expect": []}
+{"text": "너 이름이 뭐야?", "expect": []}
+{"text": "현금영수증 소득공제로 해줘", "expect": []}
+{"text": "바코드 스캐너 어디 있어요?", "expect": []}
+{"text": "고마워 잘 쓸게", "expect": []}
+{"text": "오늘 기분 어때?", "expect": []}
+{"text": "봉투 하나 주세요", "expect": []}
+{"text": "할인 쿠폰 쓸 수 있어?", "expect": []}
+{"text": "화장실이 어디야?", "expect": []}
+{"text": "내일 비 와?", "expect": []}
+{"text": "직원 호출해줘", "expect": []}
+{"text": "영수증 출력하지 마", "expect": []}
+{"text": "재밌는 농담 해줘", "expect": []}
+{"text": "이 마우스 무선이야?", "expect": []}
+{"text": "칫솔 색깔 뭐 있어?", "expect": []}
+{"text": "교환이나 환불 어떻게 해?", "expect": []}
+{"text": "배고프다", "expect": []}
+{"text": "심심해", "expect": []}
+{"text": "컵 뜨거워?", "expect": []}
+{"text": "이 넥타이 비단이야?", "expect": []}
+{"text": "가위 잘 들어?", "expect": []}
+{"text": "계좌이체 가능해?", "expect": []}
+{"text": "주차 등록 해줘", "expect": []}
+{"text": "멤버십 포인트 몇 점이야?", "expect": []}
+{"text": "기프티콘 결제 돼?", "expect": []}
+{"text": "소리 좀 줄여줘", "expect": []}
+{"text": "화면 밝기 올려줘", "expect": []}
+{"text": "잘 가 내일 봐", "expect": []}
+{"text": "점심 뭐 먹을까?", "expect": []}
+{"text": "무인 계산대 처음 써봐", "expect": []}
+{"text": "영수증 종이로 줘", "expect": []}
+{"text": "수고했어", "expect": []}
