@@ -1,5 +1,32 @@
 [
-  {"coco": "bottle", "name": "음료", "price": 1500, "aliases": ["음료수", "물", "병", "생수"]},
-  {"coco": "cup", "name": "컵", "price": 1000, "aliases": ["종이컵", "머그컵"]},
-  {"coco": "banana", "name": "바나나", "price": 2000, "aliases": ["바나나 한 송이"]}
+  {
+    "coco": "toothbrush",
+    "name": "칫솔",
+    "price": 1500,
+    "aliases": ["칫솔 하나", "양치솔", "치솔"]
+  },
+  {
+    "coco": "scissors",
+    "name": "가위",
+    "price": 2500,
+    "aliases": ["문구용 가위", "가위 하나"]
+  },
+  {
+    "coco": "cup",
+    "name": "컵",
+    "price": 2000,
+    "aliases": ["머그컵", "물컵", "컵 하나"]
+  },
+  {
+    "coco": "tie",
+    "name": "넥타이",
+    "price": 15000,
+    "aliases": ["타이", "넥타이 하나"]
+  },
+  {
+    "coco": "mouse",
+    "name": "마우스",
+    "price": 12000,
+    "aliases": ["컴퓨터 마우스", "마우스 하나"]
+  }
 ]
