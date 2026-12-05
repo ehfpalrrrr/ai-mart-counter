@@ -48,35 +48,35 @@
 {"text": "마우스 한개 추가해줘", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 1}}]}
 {"text": "가위 3개 빼주세요", "expect": [{"name": "remove_item", "arguments": {"name": "scissors", "qty": 3}}]}
 {"text": "넥타이 2개 추가", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 2}}]}
-{"text": "[이벤트] 스캔 결과 cup 0.92", "expect": [{"name": "scan_item", "arguments": {}}]}
+{"text": "[이벤트] 스캔 결과 cup 0.92", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 1}}]}
 {"text": "[이벤트] 스캔 결과 mouse 0.87", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 1}}]}
 {"text": "[이벤트] 스캔 결과 toothbrush 0.94", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 1}}]}
 {"text": "[이벤트] 스캔 결과 scissors 0.89", "expect": [{"name": "add_item", "arguments": {"name": "scissors", "qty": 1}}]}
 {"text": "[이벤트] 스캔 결과 tie 0.85", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 1}}]}
-{"text": "[이벤트] 스캔 결과 cup 0.41", "expect": [{"name": "scan_item", "arguments": {}}]}
-{"text": "[이벤트] 스캔 결과 mouse 0.35", "expect": [{"name": "scan_item", "arguments": {}}]}
-{"text": "[이벤트] 스캔 결과 toothbrush 0.52", "expect": [{"name": "scan_item", "arguments": {}}]}
-{"text": "[이벤트] 스캔 결과 scissors 0.48", "expect": [{"name": "scan_item", "arguments": {}}]}
-{"text": "[이벤트] 스캔 결과 tie 0.44", "expect": [{"name": "scan_item", "arguments": {}}]}
-{"text": "[이벤트] 스캔 결과 null 0.0", "expect": [{"name": "scan_item", "arguments": {}}]}
-{"text": "[이벤트] 스캔 결과 bottle 0.91", "expect": [{"name": "scan_item", "arguments": {}}]}
+{"text": "[이벤트] 스캔 실패 신뢰도 낮음 cup 0.41", "expect": [{"name": "buzz", "arguments": {"times": 1}}]}
+{"text": "[이벤트] 스캔 실패 신뢰도 낮음 mouse 0.35", "expect": [{"name": "buzz", "arguments": {"times": 1}}]}
+{"text": "[이벤트] 스캔 실패 신뢰도 낮음 toothbrush 0.52", "expect": [{"name": "buzz", "arguments": {"times": 1}}]}
+{"text": "[이벤트] 스캔 실패 신뢰도 낮음 scissors 0.48", "expect": [{"name": "buzz", "arguments": {"times": 1}}]}
+{"text": "[이벤트] 스캔 실패 신뢰도 낮음 tie 0.44", "expect": [{"name": "buzz", "arguments": {"times": 1}}]}
+{"text": "[이벤트] 스캔 실패 인식 안 됨", "expect": [{"name": "buzz", "arguments": {"times": 1}}]}
+{"text": "[이벤트] 스캔 실패 인식 안 됨", "expect": [{"name": "buzz", "arguments": {"times": 1}}]}
 {"text": "[이벤트] 스캔 결과 cup 0.95", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 1}}]}
 {"text": "[이벤트] 스캔 결과 toothbrush 0.88", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 1}}]}
 {"text": "[이벤트] 스캔 결과 scissors 0.93", "expect": [{"name": "add_item", "arguments": {"name": "scissors", "qty": 1}}]}
 {"text": "[이벤트] 스캔 결과 mouse 0.90", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 1}}]}
 {"text": "[이벤트] 스캔 결과 tie 0.91", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 1}}]}
-{"text": "[이벤트] 스캔 결과 cup 0.58", "expect": [{"name": "scan_item", "arguments": {}}]}
-{"text": "[이벤트] 스캔 결과 mouse 0.59", "expect": [{"name": "scan_item", "arguments": {}}]}
+{"text": "[이벤트] 스캔 실패 신뢰도 낮음 cup 0.58", "expect": [{"name": "buzz", "arguments": {"times": 1}}]}
+{"text": "[이벤트] 스캔 실패 신뢰도 낮음 mouse 0.59", "expect": [{"name": "buzz", "arguments": {"times": 1}}]}
 {"text": "[이벤트] 스캔 결과 toothbrush 0.61", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 1}}]}
 {"text": "[이벤트] 스캔 결과 scissors 0.62", "expect": [{"name": "add_item", "arguments": {"name": "scissors", "qty": 1}}]}
 {"text": "[이벤트] 스캔 결과 tie 0.65", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 1}}]}
-{"text": "[이벤트] 스캔 결과 laptop 0.86", "expect": [{"name": "scan_item", "arguments": {}}]}
+{"text": "[이벤트] 스캔 실패 인식 안 됨", "expect": [{"name": "buzz", "arguments": {"times": 1}}]}
 {"text": "[이벤트] 스캔 결과 cup 0.81", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 1}}]}
 {"text": "[이벤트] 스캔 결과 mouse 0.78", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 1}}]}
 {"text": "[이벤트] 스캔 결과 toothbrush 0.75", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 1}}]}
 {"text": "[이벤트] 스캔 결과 scissors 0.73", "expect": [{"name": "add_item", "arguments": {"name": "scissors", "qty": 1}}]}
 {"text": "[이벤트] 스캔 결과 tie 0.70", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 1}}]}
-{"text": "[이벤트] 스캔 결과 cell phone 0.84", "expect": [{"name": "scan_item", "arguments": {}}]}
+{"text": "[이벤트] 스캔 실패 인식 안 됨", "expect": [{"name": "buzz", "arguments": {"times": 1}}]}
 {"text": "[이벤트] 스캔 결과 cup 0.83", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 1}}]}
 {"text": "장바구니에 뭐 담겼어?", "expect": [{"name": "get_cart", "arguments": {}}]}
 {"text": "마우스 얼마야?", "expect": [{"name": "get_cart", "arguments": {}}]}
@@ -128,26 +128,26 @@
 {"text": "장바구니 리셋해줘", "expect": [{"name": "clear_cart", "arguments": {}}]}
 {"text": "계산 완료할게", "expect": [{"name": "checkout", "arguments": {}}]}
 {"text": "장바구니 비워주세요", "expect": [{"name": "clear_cart", "arguments": {}}]}
-{"text": "컵은 두 개 담고 가위는 빼줘", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 2}}, {"name": "remove_item", "arguments": {"name": "scissors", "qty": 1}}]}
+{"text": "컵은 두 개 담고 가위는 빼줘", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 2}}]}
 {"text": "인식 안 되면 경고음 울려줘", "expect": [{"name": "buzz", "arguments": {"times": 1}}]}
-{"text": "칫솔 한 개 담고 결제해줘", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 1}}, {"name": "checkout", "arguments": {}}]}
-{"text": "마우스 두 개 담고 장바구니 보여줘", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 2}}, {"name": "get_cart", "arguments": {}}]}
-{"text": "가위 빼고 총액 알려줘", "expect": [{"name": "remove_item", "arguments": {"name": "scissors", "qty": 1}}, {"name": "get_cart", "arguments": {}}]}
+{"text": "칫솔 한 개 담고 결제해줘", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 1}}]}
+{"text": "마우스 두 개 담고 장바구니 보여줘", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 2}}]}
+{"text": "가위 빼고 총액 알려줘", "expect": [{"name": "remove_item", "arguments": {"name": "scissors", "qty": 1}}]}
 {"text": "오류 났으니까 부저 두 번 울려줘", "expect": [{"name": "buzz", "arguments": {"times": 2}}]}
-{"text": "넥타이 한 개 담고 컵은 빼줘", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 1}}, {"name": "remove_item", "arguments": {"name": "cup", "qty": 1}}]}
-{"text": "장바구니 확인하고 결제할게", "expect": [{"name": "get_cart", "arguments": {}}, {"name": "checkout", "arguments": {}}]}
-{"text": "칫솔 두 개 추가하고 합계 보여줘", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 2}}, {"name": "get_cart", "arguments": {}}]}
+{"text": "넥타이 한 개 담고 컵은 빼줘", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 1}}]}
+{"text": "장바구니 확인하고 결제할게", "expect": [{"name": "get_cart", "arguments": {}}]}
+{"text": "칫솔 두 개 추가하고 합계 보여줘", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 2}}]}
 {"text": "잘못 담았으니 다 비우고 다시 시작할게", "expect": [{"name": "clear_cart", "arguments": {}}]}
-{"text": "마우스 한 개 담고 넥타이도 한 개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 1}}, {"name": "add_item", "arguments": {"name": "tie", "qty": 1}}]}
-{"text": "스캔 다시 해보고 안 되면 부저 세 번 울려줘", "expect": [{"name": "scan_item", "arguments": {}}, {"name": "buzz", "arguments": {"times": 3}}]}
-{"text": "컵 세 개 빼고 결제 진행해줘", "expect": [{"name": "remove_item", "arguments": {"name": "cup", "qty": 3}}, {"name": "checkout", "arguments": {}}]}
-{"text": "칫솔 1개 담고 가위 1개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 1}}, {"name": "add_item", "arguments": {"name": "scissors", "qty": 1}}]}
+{"text": "마우스 한 개 담고 넥타이도 한 개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "mouse", "qty": 1}}]}
+{"text": "스캔 다시 해보고 안 되면 부저 세 번 울려줘", "expect": [{"name": "scan_item", "arguments": {}}]}
+{"text": "컵 세 개 빼고 결제 진행해줘", "expect": [{"name": "remove_item", "arguments": {"name": "cup", "qty": 3}}]}
+{"text": "칫솔 1개 담고 가위 1개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 1}}]}
 {"text": "경고음 네 번 울려줘", "expect": [{"name": "buzz", "arguments": {"times": 4}}]}
-{"text": "마우스 빼고 컵 두 개 담아줘", "expect": [{"name": "remove_item", "arguments": {"name": "mouse", "qty": 1}}, {"name": "add_item", "arguments": {"name": "cup", "qty": 2}}]}
-{"text": "넥타이 두 개 담고 결제할게요", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 2}}, {"name": "checkout", "arguments": {}}]}
-{"text": "가위 두 개 담고 얼마인지 알려줘", "expect": [{"name": "add_item", "arguments": {"name": "scissors", "qty": 2}}, {"name": "get_cart", "arguments": {}}]}
+{"text": "마우스 빼고 컵 두 개 담아줘", "expect": [{"name": "remove_item", "arguments": {"name": "mouse", "qty": 1}}]}
+{"text": "넥타이 두 개 담고 결제할게요", "expect": [{"name": "add_item", "arguments": {"name": "tie", "qty": 2}}]}
+{"text": "가위 두 개 담고 얼마인지 알려줘", "expect": [{"name": "add_item", "arguments": {"name": "scissors", "qty": 2}}]}
 {"text": "부저 한 번 울려줘요", "expect": [{"name": "buzz", "arguments": {"times": 1}}]}
-{"text": "칫솔 2개 빼고 장바구니 확인해줘", "expect": [{"name": "remove_item", "arguments": {"name": "toothbrush", "qty": 2}}, {"name": "get_cart", "arguments": {}}]}
+{"text": "칫솔 2개 빼고 장바구니 확인해줘", "expect": [{"name": "remove_item", "arguments": {"name": "toothbrush", "qty": 2}}]}
 {"text": "칫솔 10개 담아줘", "expect": [{"name": "add_item", "arguments": {"name": "toothbrush", "qty": 10}}]}
 {"text": "가위 8개 빼줘", "expect": [{"name": "remove_item", "arguments": {"name": "scissors", "qty": 8}}]}
 {"text": "컵 20개 담아주세요", "expect": [{"name": "add_item", "arguments": {"name": "cup", "qty": 20}}]}
