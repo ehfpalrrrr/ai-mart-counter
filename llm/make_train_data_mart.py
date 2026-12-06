@@ -446,6 +446,9 @@ def main():
     eval_texts = set()
     if os.path.exists(args.eval):
         eval_texts = {norm(json.loads(l)["text"]) for l in open(args.eval, encoding="utf-8") if l.strip()}
+        # "[이벤트] …"는 약속.md로 정한 고정 문장이라 바꿔 말할 수 없다. 이것까지 빼면 그 이벤트를 아예 못 배우므로
+        # (12-06 test 세트의 '[이벤트] 스캔 실패 인식 안 됨'이 학습에서 전부 빠지는 문제) 중복 제거는 손님 말에만 한다.
+        eval_texts = {t for t in eval_texts if not t.startswith("[이벤트]")}
     else:
         print(f"주의: {args.eval}이 없어 test 세트 중복 제거를 하지 않았습니다. 최종 학습 전에는 꼭 넣고 다시 만드세요.")
 
