@@ -8,7 +8,7 @@ Arduino 제어를 맡는다. 에이전트 루프는 수업 코드 fc_b_tools_api
     python3 mart_agent.py --fake                    # Arduino·카메라 없이 가짜 장치로 개발
     python3 mart_agent.py --port /dev/ttyACM0       # 실제 Arduino, 카메라는 가짜
     python3 mart_agent.py --port /dev/ttyACM0 --real-vision   # vision.py까지 실제로
-입력: 손님 말 또는 "[이벤트] 스캔 결과 bottle 0.91" 같은 이벤트 문장
+입력: 손님 말 또는 "[이벤트] 스캔 결과 mouse 0.91" 같은 이벤트 문장
 종료: q 또는 Ctrl+C   /   대화·장바구니 초기화: reset
 """
 import argparse
@@ -30,7 +30,7 @@ MAX_QTY = 5             # 한 번에 담고 뺄 수 있는 최대 수량
 CONFIRM_TIMEOUT = 15    # 결제 확인 버튼을 기다리는 시간 (초)
 GATE_OPEN_SEC = 3       # 차단봉을 올려 두는 시간 (초)
 KEEP_TURNS = 4          # LLM에 넘기는 최근 대화 수 (손님 말 기준). 길면 context(-c)를 넘어 서버가 거부한다
-DISCOUNTS = {}          # 할인 규칙. 예: {"bottle": (2, 500)} = 음료 2개 이상이면 500원 할인
+DISCOUNTS = {}          # 할인 규칙. 예: {"toothbrush": (2, 500)} = 칫솔 2개 이상이면 500원 할인
 
 
 # ---------------- 품목 ----------------
@@ -403,7 +403,10 @@ def main():
     agent = Agent(args.url, dev, vision_dev, on_gate=lambda s: print(f"   [차단봉] {s}"),
                   show_json=args.show_json)
 
-    print("입력 예: 스캔해줘 / 음료 두 개 담아줘 / 얼마야? / 결제할게 / [이벤트] 스캔 결과 cup 0.88")
+    codes = list(ITEMS)  # 입력 예시는 items.json의 품목으로 만든다
+    names = [ITEMS[c]["name"] for c in codes]
+    print(f"입력 예: 스캔해줘 / {names[0]} 두 개 담아줘 / {names[-1]} 빼줘 / 얼마야? / 결제할게 / "
+          f"[이벤트] 스캔 결과 {codes[-1]} 0.88")
     print("(reset: 초기화, cart: 장바구니 보기, q: 종료)")
     try:
         while True:
