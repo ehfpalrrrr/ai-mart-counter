@@ -160,6 +160,8 @@ class FakeVision:
 
 
 # ---------------- 도구 정의 ----------------
+# 수량·횟수에 JSON Schema의 minimum/maximum을 넣지 않는다. llama-server(--jinja)는 스키마로 출력 문법을 제한해서
+# '컵 20개'가 qty 2로 잘려 말없이 2개가 담긴다 (12-07 Jetson 측정에서 확인). 범위는 설명에만 적고 make_functions()가 검사한다.
 NAME_ENUM = list(ITEMS)
 NAME_DESC = "품목 코드. " + ", ".join(f"{k}={v['name']}" for k, v in ITEMS.items())
 
@@ -173,14 +175,14 @@ TOOLS = [
         "description": "장바구니에 품목을 담는다.",
         "parameters": {"type": "object", "properties": {
             "name": {"type": "string", "enum": NAME_ENUM, "description": NAME_DESC},
-            "qty": {"type": "integer", "minimum": 1, "maximum": MAX_QTY, "description": f"수량(1~{MAX_QTY}). 말하지 않으면 1"}},
+            "qty": {"type": "integer", "description": f"수량(1~{MAX_QTY}). 말하지 않으면 1"}},
                        "required": ["name", "qty"]}}},
     {"type": "function", "function": {
         "name": "remove_item",
         "description": "장바구니에서 품목을 뺀다.",
         "parameters": {"type": "object", "properties": {
             "name": {"type": "string", "enum": NAME_ENUM, "description": NAME_DESC},
-            "qty": {"type": "integer", "minimum": 1, "maximum": MAX_QTY, "description": f"뺄 수량(1~{MAX_QTY}). 말하지 않으면 1"}},
+            "qty": {"type": "integer", "description": f"뺄 수량(1~{MAX_QTY}). 말하지 않으면 1"}},
                        "required": ["name", "qty"]}}},
     {"type": "function", "function": {
         "name": "get_cart",
@@ -194,7 +196,7 @@ TOOLS = [
         "name": "buzz",
         "description": "부저를 울린다. 인식 실패 알림이나 경고에 쓴다.",
         "parameters": {"type": "object", "properties": {
-            "times": {"type": "integer", "minimum": 1, "maximum": 5, "description": "울릴 횟수(1~5)"}},
+            "times": {"type": "integer", "description": "울릴 횟수(1~5)"}},
                        "required": ["times"]}}},
     {"type": "function", "function": {
         "name": "clear_cart",
