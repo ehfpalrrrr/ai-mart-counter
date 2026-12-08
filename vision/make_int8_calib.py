@@ -1,4 +1,3 @@
-cat << 'EOF' > vision/make_int8_calib.py
 import argparse
 from pathlib import Path
 import cv2
@@ -112,4 +111,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-EOF
+
