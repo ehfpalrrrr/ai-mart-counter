@@ -1,4 +1,3 @@
-cat << 'EOF' > vision/run_camera.py
 import argparse
 import time
 from pathlib import Path
@@ -125,4 +124,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-EOF
+
