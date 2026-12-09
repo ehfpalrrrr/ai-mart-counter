@@ -1,10 +1,11 @@
 import argparse
-import time
 from pathlib import Path
+import time
+from typing import Any
 import cv2
 import numpy as np
 
-from vision.vision import Detection, VisionPipeline
+from vision.vision import Detection, MartVisionClient, VisionPipeline
 
 
 def parse_args() -> argparse.Namespace:
