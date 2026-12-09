@@ -7,7 +7,8 @@ Arduino 제어를 맡는다. 에이전트 루프는 수업 코드 fc_b_tools_api
 사용 예:
     python3 mart_agent.py --fake                    # Arduino·카메라 없이 가짜 장치로 개발
     python3 mart_agent.py --port /dev/ttyACM0       # 실제 Arduino, 카메라는 가짜
-    python3 mart_agent.py --port /dev/ttyACM0 --real-vision   # vision.py까지 실제로
+    python3 mart_agent.py --port /dev/ttyACM0 --real-vision   # 카메라·YOLO 엔진까지 실제로 (vision/vision.py의 MartVisionClient)
+    python3 mart_agent.py --fake --real-vision                # Arduino는 가짜, 카메라만 실제로
 입력: 손님 말 또는 "[이벤트] 스캔 결과 mouse 0.91" 같은 이벤트 문장
 종료: q 또는 Ctrl+C   /   대화·장바구니 초기화: reset
 """
@@ -369,6 +370,30 @@ class Agent:
         self._cart.clear()
 
 
+def make_real_vision(model_path, camera="0", imgsz=640, det_conf=0.25):
+    """팀원 2의 vision/vision.py(MartVisionClient)로 실제 카메라 객체를 만든다 (약속.md 3번 형식).
+    scan_item(light), person_present()를 부르면 그때 카메라로 한 장 찍어 YOLO로 추론한다."""
+    sys.path.insert(0, os.path.join(HERE, ".."))  # 저장소 맨 위 → `vision` 폴더를 패키지로 불러온다
+    from ultralytics import YOLO
+    from vision.vision import MartVisionClient, VisionPipeline
+    from vision.run_camera import extract_detections
+
+    if not os.path.exists(model_path):
+        sys.exit(f"YOLO 모델 파일이 없습니다: {model_path}  (--vision-model로 지정)")
+    model = YOLO(model_path, task="detect")
+
+    def detect_fn(frame):
+        # trtexec로 만든 .engine에는 클래스 이름이 없어 'class41'처럼 나올 수 있으므로 COCO 이름을 함께 넘긴다
+        preds = model.predict(frame, imgsz=imgsz, conf=det_conf, data="coco.yaml", verbose=False)
+        return extract_detections(preds[0] if preds else None)
+
+    client = MartVisionClient(VisionPipeline(items_path=ITEMS_PATH), detect_fn, camera_source=camera)
+    if not client.open():
+        sys.exit(f"카메라를 열 수 없습니다: {camera}")
+    print(f"실제 카메라 사용 (카메라 {camera}, 모델 {os.path.basename(model_path)})")
+    return client
+
+
 def find_arduino_port():
     from serial.tools import list_ports
     for p in list_ports.comports():
@@ -382,7 +407,10 @@ def main():
     parser.add_argument("--url", default="http://localhost:8080", help="llama-server 주소")
     parser.add_argument("--port", help="예: /dev/ttyACM0 (생략하면 자동 탐색)")
     parser.add_argument("--fake", action="store_true", help="Arduino 없이 가짜 장치 사용")
-    parser.add_argument("--real-vision", action="store_true", help="vision.py(팀원 2)로 실제 카메라 사용")
+    parser.add_argument("--real-vision", action="store_true", help="팀원 2의 MartVisionClient로 실제 카메라 사용")
+    parser.add_argument("--vision-model", default=os.path.join(HERE, "..", "vision", "engines", "yolo11n_fp16.engine"),
+                        help="YOLO 모델 경로 (.engine / .onnx / .pt)")
+    parser.add_argument("--camera", default="0", help="카메라 번호 또는 영상 경로")
     parser.add_argument("--show-json", action="store_true", help="LLM 응답 JSON 원문 출력")
     args = parser.parse_args()
 
@@ -394,9 +422,7 @@ def main():
             sys.exit("아두이노 포트를 찾지 못했습니다. --port로 지정하거나 --fake로 실행하세요.")
         dev = Arduino(port)
     if args.real_vision:
-        sys.path.insert(0, os.path.join(HERE, "..", "vision"))
-        import vision
-        vision_dev = vision
+        vision_dev = make_real_vision(args.vision_model, args.camera)
     else:
         vision_dev = FakeVision()
     dev.on_event = lambda line: print(f"\n   [센서] {line}")
@@ -433,6 +459,8 @@ def main():
     finally:
         dev.query("OFF")      # 끝낼 때 안전 상태로: LED 끄고 차단봉 닫기
         dev.query("SERVO 0")
+        if hasattr(vision_dev, "close"):
+            vision_dev.close()   # 카메라 놓기
 
 
 if __name__ == "__main__":
