@@ -1,10 +1,11 @@
-# vision/vision.py
 from collections import deque
 from dataclasses import dataclass
 import json
 from pathlib import Path
+import threading
 import time
-from typing import Any
+from typing import Any, Callable, Optional
+import cv2
 import numpy as np
 
 
@@ -68,20 +69,28 @@ class VisionPipeline:
 
     @staticmethod
     def _center_in_roi(
-    box: Tuple[float, float, float, float],
-    roi: Tuple[float, float, float, float],
-) -> bool:
-    x1, y1, x2, y2 = box
-    cx = 0.5 * (x1 + x2)
-    cy = 0.5 * (y1 + y2)
+        box: tuple[float, float, float, float],
+        roi: tuple[float, float, float, float],
+        frame_shape: tuple[int, ...] = (640, 640, 3),
+    ) -> bool:
+        x1, y1, x2, y2 = box
+        cx = 0.5 * (x1 + x2)
+        cy = 0.5 * (y1 + y2)
 
-    rx1, ry1, rx2, ry2 = roi
-    min_x = min(rx1, rx2)
-    max_x = max(rx1, rx2)
-    min_y = min(ry1, ry2)
-    max_y = max(ry1, ry2)
+        rx1, ry1, rx2, ry2 = roi
+        min_x = min(rx1, rx2)
+        max_x = max(rx1, rx2)
+        min_y = min(ry1, ry2)
+        max_y = max(ry1, ry2)
 
-    return (min_x <= cx <= max_x) and (min_y <= cy <= max_y)
+        # ROI 값이 0~1 범위이면 픽셀 좌표(cx, cy)도 정규화해서 비교
+        h = float(frame_shape[0]) if len(frame_shape) >= 1 and frame_shape[0] else 640.0
+        w = float(frame_shape[1]) if len(frame_shape) >= 2 and frame_shape[1] else 640.0
+        if max(abs(rx1), abs(ry1), abs(rx2), abs(ry2)) <= 1.0 and max(cx, cy) > 1.0:
+            cx /= w
+            cy /= h
+
+        return (min_x <= cx <= max_x) and (min_y <= cy <= max_y)
 
     def classify_lighting(self, light: int | float) -> str:
         return "dark" if float(light) < self.dark_light_threshold else "ok"
@@ -175,11 +184,84 @@ class VisionPipeline:
         }
 
 
-if __name__ == "__main__":
-    vp = VisionPipeline(items_path="items.json", log_path="vision/vision_timing.jsonl")
-    sample_cup = [Detection(label="cup", conf=0.88, bbox=(250, 220, 380, 360))]
-    for i in range(3):
-        print(f"bright #{i+1}:", vp.scan_item(light=650, detections=sample_cup))
-    print("dark light:", vp.scan_item(light=50, detections=sample_cup))
-    person_det = [Detection(label="person", conf=0.92, bbox=(120, 20, 480, 150))]
-    print("person:", vp.person_present(detections=person_det))
+class MartVisionClient:
+    """
+    mart_agent.py / bridge.py 에서 호출하는 단발 조회용 객체.
+    항상 최신 프레임을 가져오기 위해 버퍼를 비우고, 동시 호출에 대비해 Lock으로 보호합니다.
+    """
+
+    def __init__(
+        self,
+        pipeline: VisionPipeline,
+        detect_fn: Callable[[np.ndarray], list[Detection]],
+        camera_source: int | str = 0,
+        auto_open: bool = True,
+        flush_grabs: int = 3,
+    ) -> None:
+        self.pipeline = pipeline
+        self.detect_fn = detect_fn
+        self.camera_source = camera_source
+        self.auto_open = auto_open
+        self.flush_grabs = max(0, int(flush_grabs))
+        self.cap: Optional[cv2.VideoCapture] = None
+        self._lock = threading.RLock()
+
+    def open(self) -> bool:
+        with self._lock:
+            if self.cap is not None and self.cap.isOpened():
+                return True
+            src = (
+                int(self.camera_source)
+                if isinstance(self.camera_source, str) and self.camera_source.isdigit()
+                else self.camera_source
+            )
+            cap = cv2.VideoCapture(src)
+            if cap is None or not cap.isOpened():
+                if cap is not None:
+                    cap.release()
+                self.cap = None
+                return False
+
+            # 버퍼를 1로 줄여 오래된 프레임 적체 방지 (백엔드에 따라 무시될 수 있으므로 grab 플러시 병행)
+            cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+            self.cap = cap
+            return True
+
+    def close(self) -> None:
+        with self._lock:
+            if self.cap is not None:
+                self.cap.release()
+                self.cap = None
+
+    def _read_latest_frame(self) -> np.ndarray:
+        if self.cap is None or not self.cap.isOpened():
+            if not self.auto_open or not self.open():
+                raise RuntimeError(f"카메라를 열 수 없습니다: {self.camera_source}")
+        assert self.cap is not None
+
+        # 쌓여 있을 수 있는 이전 프레임 버리기
+        for _ in range(self.flush_grabs):
+            self.cap.grab()
+
+        ok, frame = self.cap.read()
+        if not ok or frame is None:
+            raise RuntimeError("카메라에서 최신 프레임을 읽지 못했습니다.")
+        return frame
+
+    def scan_item(self, light: int | float = 500) -> dict[str, Any]:
+        t0 = time.perf_counter()
+        with self._lock:
+            frame = self._read_latest_frame()
+            detections = self.detect_fn(frame)
+            res = self.pipeline.scan_item(light=light, frame=frame, detections=detections)
+        res["ms"] = round((time.perf_counter() - t0) * 1000.0, 3)
+        return res
+
+    def person_present(self) -> dict[str, Any]:
+        t0 = time.perf_counter()
+        with self._lock:
+            frame = self._read_latest_frame()
+            detections = self.detect_fn(frame)
+            res = self.pipeline.person_present(frame=frame, detections=detections)
+        res["ms"] = round((time.perf_counter() - t0) * 1000.0, 3)
+        return res
