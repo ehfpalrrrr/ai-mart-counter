@@ -2,6 +2,7 @@ from collections import deque
 from dataclasses import dataclass
 import json
 from pathlib import Path
+import threading
 import time
 from typing import Any, Callable, Optional
 import cv2
@@ -186,8 +187,7 @@ class VisionPipeline:
 class MartVisionClient:
     """
     mart_agent.py / bridge.py 에서 호출하는 단발 조회용 객체.
-    scan_item(light) 또는 person_present() 호출 시 카메라에서 1프레임을 읽어
-    추론 후 VisionPipeline 필터링 결과를 반환합니다.
+    항상 최신 프레임을 가져오기 위해 버퍼를 비우고, 동시 호출에 대비해 Lock으로 보호합니다.
     """
 
     def __init__(
@@ -196,53 +196,72 @@ class MartVisionClient:
         detect_fn: Callable[[np.ndarray], list[Detection]],
         camera_source: int | str = 0,
         auto_open: bool = True,
+        flush_grabs: int = 3,
     ) -> None:
         self.pipeline = pipeline
         self.detect_fn = detect_fn
         self.camera_source = camera_source
         self.auto_open = auto_open
+        self.flush_grabs = max(0, int(flush_grabs))
         self.cap: Optional[cv2.VideoCapture] = None
+        self._lock = threading.Lock()
 
     def open(self) -> bool:
-        if self.cap is not None and self.cap.isOpened():
+        with self._lock:
+            if self.cap is not None and self.cap.isOpened():
+                return True
+            src = (
+                int(self.camera_source)
+                if isinstance(self.camera_source, str) and self.camera_source.isdigit()
+                else self.camera_source
+            )
+            cap = cv2.VideoCapture(src)
+            if cap is None or not cap.isOpened():
+                if cap is not None:
+                    cap.release()
+                self.cap = None
+                return False
+
+            # 버퍼를 1로 줄여 오래된 프레임 적체 방지 (백엔드에 따라 무시될 수 있으므로 grab 플러시 병행)
+            cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+            self.cap = cap
             return True
-        src = int(self.camera_source) if isinstance(self.camera_source, str) and self.camera_source.isdigit() else self.camera_source
-        self.cap = cv2.VideoCapture(src)
-        return bool(self.cap is not None and self.cap.isOpened())
 
     def close(self) -> None:
-        if self.cap is not None:
-            self.cap.release()
-            self.cap = None
+        with self._lock:
+            if self.cap is not None:
+                self.cap.release()
+                self.cap = None
 
-    def _capture_and_detect(self) -> tuple[np.ndarray, list[Detection]]:
+    def _read_latest_frame(self) -> np.ndarray:
         if self.cap is None or not self.cap.isOpened():
             if not self.auto_open or not self.open():
                 raise RuntimeError(f"카메라를 열 수 없습니다: {self.camera_source}")
         assert self.cap is not None
+
+        # 쌓여 있을 수 있는 이전 프레임 버리기
+        for _ in range(self.flush_grabs):
+            self.cap.grab()
+
         ok, frame = self.cap.read()
         if not ok or frame is None:
-            raise RuntimeError("카메라에서 프레임을 읽지 못했습니다.")
-        detections = self.detect_fn(frame)
-        return frame, detections
+            raise RuntimeError("카메라에서 최신 프레임을 읽지 못했습니다.")
+        return frame
 
     def scan_item(self, light: int | float = 500) -> dict[str, Any]:
         t0 = time.perf_counter()
-        frame, detections = self._capture_and_detect()
-        res = self.pipeline.scan_item(light=light, frame=frame, detections=detections)
+        with self._lock:
+            frame = self._read_latest_frame()
+            detections = self.detect_fn(frame)
+            res = self.pipeline.scan_item(light=light, frame=frame, detections=detections)
         res["ms"] = round((time.perf_counter() - t0) * 1000.0, 3)
         return res
 
     def person_present(self) -> dict[str, Any]:
         t0 = time.perf_counter()
-        frame, detections = self._capture_and_detect()
-        res = self.pipeline.person_present(frame=frame, detections=detections)
+        with self._lock:
+            frame = self._read_latest_frame()
+            detections = self.detect_fn(frame)
+            res = self.pipeline.person_present(frame=frame, detections=detections)
         res["ms"] = round((time.perf_counter() - t0) * 1000.0, 3)
         return res
-
-    def __enter__(self) -> "MartVisionClient":
-        self.open()
-        return self
-
-    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
-        self.close()
