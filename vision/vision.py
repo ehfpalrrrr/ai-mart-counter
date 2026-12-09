@@ -204,7 +204,7 @@ class MartVisionClient:
         self.auto_open = auto_open
         self.flush_grabs = max(0, int(flush_grabs))
         self.cap: Optional[cv2.VideoCapture] = None
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
 
     def open(self) -> bool:
         with self._lock:
