@@ -68,19 +68,20 @@ class VisionPipeline:
 
     @staticmethod
     def _center_in_roi(
-        bbox: tuple[float, float, float, float],
-        roi: tuple[float, float, float, float],
-        frame_shape: tuple[int, ...],
-    ) -> bool:
-        x1, y1, x2, y2 = bbox
-        cx = (x1 + x2) * 0.5
-        cy = (y1 + y2) * 0.5
-        rx1, ry1, rx2, ry2 = roi
-        if max(rx1, ry1, rx2, rx2) <= 1.0 and len(frame_shape) >= 2:
-            h, w = frame_shape[0], frame_shape[1]
-            rx1, rx2 = rx1 * w, rx2 * w
-            ry1, ry2 = ry1 * h, ry2 * h
-        return (rx1 <= cx <= rx2) and (ry1 <= cy <= ry2)
+    box: Tuple[float, float, float, float],
+    roi: Tuple[float, float, float, float],
+) -> bool:
+    x1, y1, x2, y2 = box
+    cx = 0.5 * (x1 + x2)
+    cy = 0.5 * (y1 + y2)
+
+    rx1, ry1, rx2, ry2 = roi
+    min_x = min(rx1, rx2)
+    max_x = max(rx1, rx2)
+    min_y = min(ry1, ry2)
+    max_y = max(ry1, ry2)
+
+    return (min_x <= cx <= max_x) and (min_y <= cy <= max_y)
 
     def classify_lighting(self, light: int | float) -> str:
         return "dark" if float(light) < self.dark_light_threshold else "ok"
