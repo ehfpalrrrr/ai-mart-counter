@@ -12,7 +12,8 @@
   - 시리얼 읽기 / 이벤트 처리 / LLM 을 서로 다른 스레드로, 시리얼 쓰기는 Lock 으로 보호
   - 시리얼이 끊기면 자동 재연결
   - 버튼 -> LIGHT -> scan_item(light) -> 이벤트 문장 -> LLM
-  - 손님 판단: 카메라 person + PIR 둘 다 있을 때만 손님 있음
+  - 손님 판단: 카메라 person + PIR 둘 다 있을 때만 손님 있음.
+    떠남도 PIR OFF + 카메라에 사람 없음일 때만 (가만히 서 있으면 PIR이 꺼지기 때문)
   - 손님이 떠나거나 새 손님이 오면 agent.reset()
   - 인터넷(MQTT)이 없어도 나머지는 동작
 
@@ -39,6 +40,14 @@ import mart_agent  # noqa: E402  (팀원 3)
 
 EVENTS = mart_agent.EVENTS     # BTN PRESSED / BTN RELEASED / PIR ON / PIR OFF
 RESET = "__RESET__"            # LLM 큐에 넣는 "다음 손님" 표시 (reset도 LLM 스레드에서 하도록)
+
+# 손님 판단 (도착도 이탈도 카메라 + PIR 둘 다 본다)
+# PIR(HC-SR501)은 사람이 가만히 서 있으면 몇 초 뒤 PIR OFF를 보낸다. 그래서 PIR OFF만으로 이탈로 보지 않고,
+# 카메라에 사람이 계속 보이면 주기적으로 다시 확인한다.
+CHECK = "__CHECK__"            # 이벤트 큐에 넣는 "손님 다시 확인" 표시
+RECHECK_SEC = 2.0              # 다시 확인하는 간격 (초)
+LEAVE_MISSES = 2               # 카메라에 연속 몇 번 사람이 없어야 떠난 걸로 볼지 (검출 깜빡임 대비)
+ARRIVE_TRIES = 5               # PIR ON인데 카메라에 사람이 안 보일 때 다시 확인하는 횟수
 
 
 def log(*args):
@@ -180,7 +189,11 @@ class Bridge:
         self.dev, self.vision = dev, vision
         self.event_q = queue.Queue()       # Arduino 이벤트
         self.llm_q = queue.Queue()         # LLM에 넘길 문장 (또는 RESET)
-        self.customer = False
+        self.customer = False              # 손님이 있다고 판단했는지
+        self.pir_on = False                # 마지막 PIR 상태
+        self.arrive_tries = 0              # 도착 다시 확인 남은 횟수
+        self.leave_misses = 0              # 이탈 확인 중 카메라에 사람이 없었던 연속 횟수
+        self.check_gen = 0                 # PIR이 바뀔 때마다 올라감 (오래된 다시 확인 무시용)
         self.working = 0                   # 처리 중인 일 수 (종료할 때 끝나기를 기다림)
         self.link = self._start_mqtt()
         self.agent = mart_agent.Agent(
@@ -220,19 +233,65 @@ class Bridge:
         if line == "BTN PRESSED":
             self._scan()
         elif line == "PIR ON":
+            self.pir_on = True
+            self.check_gen += 1                  # 진행 중이던 다시 확인은 무효
+            self.leave_misses = 0
+            if not self.customer:
+                self.arrive_tries = ARRIVE_TRIES
+                self._check_customer()
+        elif line == "PIR OFF":
+            self.pir_on = False
+            self.check_gen += 1
+            self.arrive_tries = 0
+            if self.customer:
+                self.leave_misses = 0
+                self._check_customer()           # PIR OFF만으로 떠났다고 보지 않는다
+        elif isinstance(line, tuple) and line[0] == CHECK:
+            if line[1] == self.check_gen:        # 오래된 다시 확인은 버린다 (중복 방지)
+                self._check_customer()
+        # BTN RELEASED 는 쓰지 않는다
+
+    def _recheck_later(self):
+        t = threading.Timer(RECHECK_SEC, self.event_q.put, args=((CHECK, self.check_gen),))
+        t.daemon = True
+        t.start()
+
+    def _check_customer(self):
+        """도착: PIR ON + 카메라에 사람.  이탈: PIR OFF + 카메라에 LEAVE_MISSES번 연속 사람 없음."""
+        if not self.customer:
+            if not self.pir_on or self.arrive_tries <= 0:
+                return
+            self.arrive_tries -= 1
             p = self.vision.person_present()
-            log(f"person_present {p}")
-            if p.get("person") and not self.customer:       # 카메라 + PIR 둘 다
+            log(f"도착 확인 person_present {p}")
+            if p.get("person"):
                 self.customer = True
+                self.arrive_tries = 0
                 self.llm_q.put(RESET)                        # 새 손님: 앞 손님 기록 지우기
                 self.llm_q.put("[이벤트] 손님 도착")
-        elif line == "PIR OFF":
-            if self.customer:
-                self.customer = False
-                if self.agent.has_unpaid():
-                    self.llm_q.put("[이벤트] 미결제 상태로 손님 이탈")
-                self.llm_q.put(RESET)                        # 손님이 떠남
-        # BTN RELEASED 는 쓰지 않는다
+            else:
+                self._recheck_later()                        # 카메라가 아직 못 봤으면 조금 뒤 다시
+            return
+
+        if self.pir_on:                                      # PIR이 다시 켜졌으면 확인 중단
+            return
+        p = self.vision.person_present()
+        log(f"이탈 확인 person_present {p}")
+        if p.get("person"):
+            self.leave_misses = 0
+            log("PIR OFF지만 카메라에 손님이 보임 -> 아직 있음")
+            self._recheck_later()
+            return
+        self.leave_misses += 1
+        if self.leave_misses < LEAVE_MISSES:
+            self._recheck_later()
+            return
+        self.customer = False
+        self.leave_misses = 0
+        log("손님 이탈 (PIR OFF + 카메라에 사람 없음)")
+        if self.agent.has_unpaid():
+            self.llm_q.put("[이벤트] 미결제 상태로 손님 이탈")
+        self.llm_q.put(RESET)                                # 손님이 떠남
 
     def _scan(self):
         t0 = time.perf_counter()
