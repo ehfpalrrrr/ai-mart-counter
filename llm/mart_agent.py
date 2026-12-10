@@ -226,12 +226,17 @@ SYSTEM_PROMPT = f"""너는 무인 마트 계산대의 도우미다. 계산대에
 
 
 # ---------------- 실제 동작 ----------------
-def make_functions(dev, vision, on_receipt=print, on_gate=None):
+def make_functions(dev, vision, on_receipt=print, on_gate=None, on_notify=None):
     """도구 이름 → 실제 동작 함수. LLM이 준 인자는 여기서 다시 검사한다.
     on_receipt(문장): 결제가 끝나면 영수증 문장을 넘긴다.
-    on_gate("OPEN"/"CLOSED"): 차단봉 ACK를 받은 뒤에 부른다."""
+    on_gate("OPEN"/"CLOSED"): 차단봉 ACK를 받은 뒤에 부른다.
+    on_notify(문장): LLM 답을 기다리지 않고 손님에게 바로 알릴 문장 (결제 확인 버튼 안내)."""
     on_gate = on_gate or (lambda state: None)
+    on_notify = on_notify or (lambda text: None)
     cart = {}
+    # 이번 손님 말(한 턴)에서 인식이 확실하지 않았던 품목. LLM이 그래도 담으려 하면 막는다 (12-10 실제 카메라 시험에서
+    # 신뢰도 0.52 마우스를 부저를 울린 뒤 담아 버린 일이 있었다). 다음 손님 말이 들어오면 비운다.
+    unsure = set()
 
     def summary():
         lines, subtotal, discount = [], 0, 0
@@ -265,6 +270,8 @@ def make_functions(dev, vision, on_receipt=print, on_gate=None):
         result = vision.scan_item(light)
         if result.get("label") is not None and result["label"] not in ITEMS:
             result = dict(result, label=None, reliable=False)
+        if result.get("label") is not None and not result.get("reliable"):
+            unsure.add(result["label"])
         return result
 
     def add_item(name, qty=1):
@@ -272,6 +279,8 @@ def make_functions(dev, vision, on_receipt=print, on_gate=None):
         err = check(name, qty)
         if err:
             return {"error": err}
+        if name in unsure:
+            return {"error": f"방금 인식한 {ITEMS[name]['name']}은(는) 확실하지 않아 담지 않았습니다. 다시 올려 주세요"}
         cart[name] = cart.get(name, 0) + qty
         return {"ok": True, **summary()}
 
@@ -294,7 +303,9 @@ def make_functions(dev, vision, on_receipt=print, on_gate=None):
         if not cart:
             return {"error": "장바구니가 비어 있습니다"}
         s = summary()
-        print(f"   [결제 확인] 합계 {won(s['total'])} — 확인 버튼을 눌러 주세요 ({CONFIRM_TIMEOUT}초)")
+        notice = f"합계 {won(s['total'])}입니다. 결제하시려면 {CONFIRM_TIMEOUT}초 안에 확인 버튼을 눌러 주세요."
+        print(f"   [결제 확인] {notice}")
+        on_notify(notice)   # 버튼을 기다리는 동안 앱에도 알린다 (LLM 답은 버튼 뒤에야 나가므로)
         if not dev.wait_button(CONFIRM_TIMEOUT):  # 사람 확인 단계 (13주차 HITL)
             return {"error": "손님이 확인하지 않음", "total": s["total"]}
         gate = dev.query("SERVO 90")
@@ -326,22 +337,29 @@ def make_functions(dev, vision, on_receipt=print, on_gate=None):
     funcs = {"scan_item": scan_item, "add_item": add_item, "remove_item": remove_item,
              "get_cart": get_cart, "checkout": checkout, "buzz": buzz, "clear_cart": clear_cart}
     funcs["_cart"] = cart  # 디버그용 (LLM에는 보이지 않음)
+    funcs["_unsure"] = unsure  # Agent가 손님 말마다 비우고, 스캔 실패 이벤트의 품목을 넣는다
     return funcs
 
 
 class Agent:
     """팀원 1의 bridge.py가 쓰는 입구 (약속.md 6번). handle()은 LLM 스레드 하나에서만 부른다."""
 
-    def __init__(self, url, dev, vision, on_receipt=print, on_gate=None, show_json=False):
+    def __init__(self, url, dev, vision, on_receipt=print, on_gate=None, show_json=False, on_notify=None):
         self.url, self.show_json = url, show_json
-        funcs = make_functions(dev, vision, on_receipt, on_gate)
+        funcs = make_functions(dev, vision, on_receipt, on_gate, on_notify)
         self._cart = funcs.pop("_cart")
+        self._unsure = funcs.pop("_unsure")
         self.functions = funcs
         self.messages = [{"role": "system", "content": SYSTEM_PROMPT}]
 
     def handle(self, text):
         """손님 말 또는 이벤트 문장을 받아 답변 문장을 돌려준다."""
         self._trim()
+        self._unsure.clear()
+        if text.startswith("[이벤트] 스캔 실패 신뢰도 낮음"):   # 예: [이벤트] 스캔 실패 신뢰도 낮음 cup 0.52
+            parts = text.split()             # ['[이벤트]', '스캔', '실패', '신뢰도', '낮음', 'cup', '0.52']
+            if len(parts) >= 6:
+                self._unsure.add(parts[5])
         before = len(self.messages)
         self.messages.append({"role": "user", "content": text})
         try:
@@ -368,6 +386,7 @@ class Agent:
         """다음 손님을 위해 대화와 장바구니를 지운다."""
         self.messages = self.messages[:1]
         self._cart.clear()
+        self._unsure.clear()
 
 
 def make_real_vision(model_path, camera="0", imgsz=640, det_conf=0.25):
