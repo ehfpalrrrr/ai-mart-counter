@@ -25,6 +25,7 @@
       --fake 일 때만: b = 버튼 누름, p = PIR ON, o = PIR OFF
 """
 import argparse
+import inspect
 import os
 import queue
 import random
@@ -196,10 +197,14 @@ class Bridge:
         self.check_gen = 0                 # PIR이 바뀔 때마다 올라감 (오래된 다시 확인 무시용)
         self.working = 0                   # 처리 중인 일 수 (종료할 때 끝나기를 기다림)
         self.link = self._start_mqtt()
-        self.agent = mart_agent.Agent(
-            url, dev, vision,
+        callbacks = dict(
             on_receipt=lambda text: self.publish("receipt", text),
             on_gate=lambda state: self.publish("gate/state", state))
+        # 결제 확인 안내("확인 버튼을 눌러 주세요")를 웹에도 보낸다.
+        # on_notify 가 없는 예전 mart_agent.py 에서도 멈추지 않도록, 받을 수 있을 때만 넘긴다.
+        if "on_notify" in inspect.signature(mart_agent.Agent.__init__).parameters:
+            callbacks["on_notify"] = lambda text: self.publish("report", text)
+        self.agent = mart_agent.Agent(url, dev, vision, **callbacks)
         dev.on_event = self.event_q.put    # 시리얼 읽기 스레드에서는 큐에 넣기만 한다
         threading.Thread(target=self._event_worker, daemon=True).start()
         threading.Thread(target=self._llm_worker, daemon=True).start()
