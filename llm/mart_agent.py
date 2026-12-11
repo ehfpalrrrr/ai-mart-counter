@@ -268,8 +268,6 @@ def make_functions(dev, vision, on_receipt=print, on_gate=None, on_notify=None):
         if light is None:
             return {"error": "조도 값을 읽지 못함"}
         result = vision.scan_item(light)
-        if hasattr(vision, "detect_timing"):
-            print(f"   [YOLO] {vision.backend} 검출 {vision.detect_timing['ms']:.1f} ms")
         if result.get("label") is not None and result["label"] not in ITEMS:
             result = dict(result, label=None, reliable=False)
         if result.get("label") is not None and not result.get("reliable"):
@@ -542,7 +540,7 @@ def make_real_vision(model_path, camera="0", imgsz=640, det_conf=0.25):
 
     if not os.path.exists(model_path):
         sys.exit(f"YOLO 모델 파일이 없습니다: {model_path}  (--vision-model로 지정)")
-    timing = {"ms": 0.0}
+    timing = {"ms": 0.0, "show": True}   # show: 검출할 때마다 [YOLO] 줄 출력 (bridge 스캔·손님 확인에서도 보인다)
 
     if model_path.endswith(".engine"):
         trt_model = TrtYolo(model_path)
@@ -566,6 +564,8 @@ def make_real_vision(model_path, camera="0", imgsz=640, det_conf=0.25):
         t0 = time.perf_counter()
         dets = detect(frame)
         timing["ms"] = (time.perf_counter() - t0) * 1000.0   # 전처리 + 추론 + 후처리 (카메라 읽기 제외)
+        if timing["show"]:
+            print(f"   [YOLO] {backend} 검출 {timing['ms']:.1f} ms")
         return dets
 
     client = MartVisionClient(VisionPipeline(items_path=ITEMS_PATH), detect_fn, camera_source=camera)
@@ -579,11 +579,13 @@ def make_real_vision(model_path, camera="0", imgsz=640, det_conf=0.25):
 def vision_test(client, n, light=600):
     """LLM 없이 카메라 + YOLO만 n번 돌려 인식 결과와 시간을 본다 (--vision-test)."""
     times = []
+    client.detect_timing["show"] = False      # 아래에서 한 줄로 모아 출력한다
     for i in range(n):
         res = client.scan_item(light)
         times.append(client.detect_timing["ms"])
+        who = client.person_present()          # 손님 영역(화면 위쪽 35%)에 사람이 보이는지
         print(f"[{i + 1:2d}] {res['label']!s:<10} conf {res['conf']:.2f}  reliable {res['reliable']!s:<5}  "
-              f"검출 {times[-1]:6.1f} ms  (카메라 포함 {res['ms']:.0f} ms)")
+              f"검출 {times[-1]:6.1f} ms  (카메라 포함 {res['ms']:.0f} ms)  |  손님 {who['person']} {who['conf']:.2f}")
     if n > 1:
         t = sorted(times[1:])                 # 첫 회는 준비 시간이 섞여 빼고 계산
         print(f"검출 시간 ({client.backend}): 평균 {sum(t) / len(t):.1f} ms, 최소 {t[0]:.1f}, 최대 {t[-1]:.1f} "
