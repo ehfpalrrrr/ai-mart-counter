@@ -608,6 +608,7 @@ def main():
                         help="YOLO 모델 경로 (.engine / .onnx / .pt)")
     parser.add_argument("--camera", default="0", help="카메라 번호 또는 영상 경로")
     parser.add_argument("--show-json", action="store_true", help="LLM 응답 JSON 원문 출력")
+    parser.add_argument("--show-pir", action="store_true", help="PIR ON/OFF도 화면에 출력 (센서 시험용)")
     parser.add_argument("--vision-test", type=int, metavar="N",
                         help="LLM·Arduino 없이 카메라 + YOLO만 N번 돌려 인식 결과와 검출 시간 출력")
     args = parser.parse_args()
@@ -631,7 +632,8 @@ def main():
         vision_dev = make_real_vision(args.vision_model, args.camera)
     else:
         vision_dev = FakeVision()
-    dev.on_event = lambda line: print(f"\n   [센서] {line}")
+    # PIR은 사람이 앞에 있으면 계속 ON/OFF가 찍혀 입력하기 어렵다 → 기본은 버튼만 보이고, --show-pir면 PIR도 보인다
+    dev.on_event = lambda line: (args.show_pir or not line.startswith("PIR")) and print(f"\n   [센서] {line}")
     agent = Agent(args.url, dev, vision_dev, on_gate=lambda s: print(f"   [차단봉] {s}"),
                   show_json=args.show_json)
 
