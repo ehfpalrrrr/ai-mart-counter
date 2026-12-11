@@ -268,6 +268,8 @@ def make_functions(dev, vision, on_receipt=print, on_gate=None, on_notify=None):
         if light is None:
             return {"error": "조도 값을 읽지 못함"}
         result = vision.scan_item(light)
+        if hasattr(vision, "detect_timing"):
+            print(f"   [YOLO] {vision.backend} 검출 {vision.detect_timing['ms']:.1f} ms")
         if result.get("label") is not None and result["label"] not in ITEMS:
             result = dict(result, label=None, reliable=False)
         if result.get("label") is not None and not result.get("reliable"):
@@ -389,28 +391,203 @@ class Agent:
         self._unsure.clear()
 
 
+# ---------------- TensorRT 엔진 직접 실행 (torch 없이) ----------------
+# ultralytics로 .engine을 돌리려면 CUDA용 torch가 필요한데, 공용 Jetson의 GPU torch가 깨져서 CPU torch로 바꿨다 (12-10).
+# 그래서 .engine은 수업 Camera 자료 15~17절처럼 tensorrt + pycuda로 직접 실행한다:
+#   카메라 프레임 → letterbox 640 → GPU 복사 → TensorRT 엔진 → CPU 복사 → YOLO 후처리(NMS) → Detection 목록
+# 전처리·후처리는 ultralytics와 같게 맞췄다 (같은 onnx로 ultralytics 결과와 박스·conf를 비교해 확인).
+COCO_NAMES = [
+    "person", "bicycle", "car", "motorcycle", "airplane", "bus", "train", "truck", "boat", "traffic light",
+    "fire hydrant", "stop sign", "parking meter", "bench", "bird", "cat", "dog", "horse", "sheep", "cow",
+    "elephant", "bear", "zebra", "giraffe", "backpack", "umbrella", "handbag", "tie", "suitcase", "frisbee",
+    "skis", "snowboard", "sports ball", "kite", "baseball bat", "baseball glove", "skateboard", "surfboard",
+    "tennis racket", "bottle", "wine glass", "cup", "fork", "knife", "spoon", "bowl", "banana", "apple",
+    "sandwich", "orange", "broccoli", "carrot", "hot dog", "pizza", "donut", "cake", "chair", "couch",
+    "potted plant", "bed", "dining table", "toilet", "tv", "laptop", "mouse", "remote", "keyboard", "cell phone",
+    "microwave", "oven", "toaster", "sink", "refrigerator", "book", "clock", "vase", "scissors", "teddy bear",
+    "hair drier", "toothbrush"]
+
+
+def letterbox(frame, size=640):
+    """ultralytics LetterBox와 같다: 비율 유지 축소 + 회색(114) 여백 → RGB, 0~1, (1,3,H,W)."""
+    import cv2
+    import numpy as np
+    h, w = frame.shape[:2]
+    r = min(size / h, size / w)
+    nw, nh = int(round(w * r)), int(round(h * r))
+    dw, dh = (size - nw) / 2, (size - nh) / 2
+    img = cv2.resize(frame, (nw, nh), interpolation=cv2.INTER_LINEAR) if (nw, nh) != (w, h) else frame
+    top, bottom = int(round(dh - 0.1)), int(round(dh + 0.1))
+    left, right = int(round(dw - 0.1)), int(round(dw + 0.1))
+    img = cv2.copyMakeBorder(img, top, bottom, left, right, cv2.BORDER_CONSTANT, value=(114, 114, 114))
+    blob = np.ascontiguousarray(img[:, :, ::-1].transpose(2, 0, 1)[None], dtype=np.float32) / 255.0
+    return blob, r, left, top
+
+
+def nms(x1, y1, x2, y2, conf, cls, iou_th):
+    """클래스별 NMS (torchvision.ops.nms와 같은 계산). conf가 높은 박스부터 남기고, 같은 클래스에서 IoU가 iou_th를 넘는 박스를 지운다."""
+    import numpy as np
+    order = conf.argsort()[::-1]
+    area = (x2 - x1) * (y2 - y1)
+    keep = []
+    while order.size:
+        i = order[0]
+        keep.append(i)
+        rest = order[1:]
+        iw = np.clip(np.minimum(x2[i], x2[rest]) - np.maximum(x1[i], x1[rest]), 0, None)
+        ih = np.clip(np.minimum(y2[i], y2[rest]) - np.maximum(y1[i], y1[rest]), 0, None)
+        inter = iw * ih
+        iou = inter / (area[i] + area[rest] - inter + 1e-9)
+        order = rest[(iou <= iou_th) | (cls[rest] != cls[i])]
+    return np.array(keep, dtype=int)
+
+
+def yolo_postprocess(out, r, pad_x, pad_y, frame_shape, conf_th=0.25, iou_th=0.5, max_det=300):
+    """YOLO11 출력 (1, 84, 8400) → Detection 목록. 박스 4개 + COCO 80종 점수, 클래스별 NMS (IoU 0.5, ultralytics 8.4 기본값과 같음)."""
+    import cv2
+    import numpy as np
+    from vision.vision import Detection
+    p = out.reshape(out.shape[-2], out.shape[-1]).T          # (8400, 84)
+    scores = p[:, 4:]
+    cls = scores.argmax(1)
+    conf = scores[np.arange(len(p)), cls]
+    keep = conf > conf_th
+    p, cls, conf = p[keep], cls[keep], conf[keep]
+    if len(p) == 0:
+        return []
+    cx, cy, bw, bh = p[:, 0], p[:, 1], p[:, 2], p[:, 3]
+    x1, y1 = cx - bw / 2, cy - bh / 2
+    idx = nms(x1, y1, x1 + bw, y1 + bh, conf, cls, iou_th)[:max_det]
+    h, w = frame_shape[:2]
+    dets = []
+    for i in idx:
+        bx1 = float(np.clip((x1[i] - pad_x) / r, 0, w))
+        by1 = float(np.clip((y1[i] - pad_y) / r, 0, h))
+        bx2 = float(np.clip((x1[i] + bw[i] - pad_x) / r, 0, w))
+        by2 = float(np.clip((y1[i] + bh[i] - pad_y) / r, 0, h))
+        dets.append(Detection(label=COCO_NAMES[int(cls[i])], conf=float(conf[i]), bbox=(bx1, by1, bx2, by2)))
+    dets.sort(key=lambda d: d.conf, reverse=True)
+    return dets
+
+
+class TrtYolo:
+    """TensorRT 10 엔진을 pycuda로 실행한다. 다른 스레드에서 불러도 되도록 호출마다 CUDA 컨텍스트를 push/pop 한다."""
+
+    def __init__(self, path):
+        import atexit
+        import numpy as np
+        import pycuda.driver as cuda
+        import tensorrt as trt
+        self.cuda = cuda
+        cuda.init()
+        self.ctx = cuda.Device(0).retain_primary_context()   # TensorRT(CUDA runtime)와 같은 기본 컨텍스트
+        self.ctx.push()
+        try:
+            self.runtime = trt.Runtime(trt.Logger(trt.Logger.ERROR))
+            with open(path, "rb") as f:
+                self.engine = self.runtime.deserialize_cuda_engine(f.read())
+            if self.engine is None:
+                raise RuntimeError(f"엔진을 열지 못했습니다: {path}")
+            self.context = self.engine.create_execution_context()
+            self.stream = cuda.Stream()
+            self.mem = []
+            for i in range(self.engine.num_io_tensors):
+                name = self.engine.get_tensor_name(i)
+                shape = tuple(self.engine.get_tensor_shape(name))
+                host = cuda.pagelocked_empty(int(np.prod(shape)), trt.nptype(self.engine.get_tensor_dtype(name)))
+                dev = cuda.mem_alloc(host.nbytes)
+                self.context.set_tensor_address(name, int(dev))
+                self.mem.append(dev)
+                if self.engine.get_tensor_mode(name) == trt.TensorIOMode.INPUT:
+                    self.h_in, self.d_in, self.imgsz = host, dev, shape[2]
+                else:
+                    self.h_out, self.d_out, self.out_shape = host, dev, shape
+        finally:
+            self.ctx.pop()
+        atexit.register(self.close)
+
+    def infer(self, blob):
+        cuda = self.cuda
+        self.ctx.push()
+        try:
+            self.h_in[:] = blob.ravel()
+            cuda.memcpy_htod_async(self.d_in, self.h_in, self.stream)
+            self.context.execute_async_v3(self.stream.handle)
+            cuda.memcpy_dtoh_async(self.h_out, self.d_out, self.stream)
+            self.stream.synchronize()
+        finally:
+            self.ctx.pop()
+        return self.h_out.reshape(self.out_shape).astype("float32")
+
+    def close(self):
+        if getattr(self, "ctx", None) is None:
+            return
+        self.ctx.push()
+        try:
+            for m in self.mem:
+                m.free()
+            del self.context, self.engine, self.runtime
+        finally:
+            self.ctx.pop()
+            self.ctx.detach()
+            self.ctx = None
+
+
 def make_real_vision(model_path, camera="0", imgsz=640, det_conf=0.25):
     """팀원 2의 vision/vision.py(MartVisionClient)로 실제 카메라 객체를 만든다 (약속.md 3번 형식).
-    scan_item(light), person_present()를 부르면 그때 카메라로 한 장 찍어 YOLO로 추론한다."""
+    scan_item(light), person_present()를 부르면 그때 카메라로 한 장 찍어 YOLO로 추론한다.
+    .engine → TensorRT 직접 실행 (GPU), 그 밖(.onnx/.pt) → ultralytics."""
     sys.path.insert(0, os.path.join(HERE, ".."))  # 저장소 맨 위 → `vision` 폴더를 패키지로 불러온다
-    from ultralytics import YOLO
     from vision.vision import MartVisionClient, VisionPipeline
-    from vision.run_camera import extract_detections
 
     if not os.path.exists(model_path):
         sys.exit(f"YOLO 모델 파일이 없습니다: {model_path}  (--vision-model로 지정)")
-    model = YOLO(model_path, task="detect")
+    timing = {"ms": 0.0}
+
+    if model_path.endswith(".engine"):
+        trt_model = TrtYolo(model_path)
+        backend = "TensorRT 엔진 (GPU)"
+
+        def detect(frame):
+            blob, r, px, py = letterbox(frame, trt_model.imgsz)
+            out = trt_model.infer(blob)
+            return yolo_postprocess(out, r, px, py, frame.shape, det_conf)
+    else:
+        from ultralytics import YOLO
+        from vision.run_camera import extract_detections
+        model = YOLO(model_path, task="detect")
+        backend = "ultralytics (" + os.path.splitext(model_path)[1] + ")"
+
+        def detect(frame):
+            preds = model.predict(frame, imgsz=imgsz, conf=det_conf, data="coco.yaml", verbose=False)
+            return extract_detections(preds[0] if preds else None)
 
     def detect_fn(frame):
-        # trtexec로 만든 .engine에는 클래스 이름이 없어 'class41'처럼 나올 수 있으므로 COCO 이름을 함께 넘긴다
-        preds = model.predict(frame, imgsz=imgsz, conf=det_conf, data="coco.yaml", verbose=False)
-        return extract_detections(preds[0] if preds else None)
+        t0 = time.perf_counter()
+        dets = detect(frame)
+        timing["ms"] = (time.perf_counter() - t0) * 1000.0   # 전처리 + 추론 + 후처리 (카메라 읽기 제외)
+        return dets
 
     client = MartVisionClient(VisionPipeline(items_path=ITEMS_PATH), detect_fn, camera_source=camera)
     if not client.open():
         sys.exit(f"카메라를 열 수 없습니다: {camera}")
-    print(f"실제 카메라 사용 (카메라 {camera}, 모델 {os.path.basename(model_path)})")
+    client.detect_timing, client.backend = timing, backend
+    print(f"실제 카메라 사용 (카메라 {camera}, 모델 {os.path.basename(model_path)}, {backend})")
     return client
+
+
+def vision_test(client, n, light=600):
+    """LLM 없이 카메라 + YOLO만 n번 돌려 인식 결과와 시간을 본다 (--vision-test)."""
+    times = []
+    for i in range(n):
+        res = client.scan_item(light)
+        times.append(client.detect_timing["ms"])
+        print(f"[{i + 1:2d}] {res['label']!s:<10} conf {res['conf']:.2f}  reliable {res['reliable']!s:<5}  "
+              f"검출 {times[-1]:6.1f} ms  (카메라 포함 {res['ms']:.0f} ms)")
+    if n > 1:
+        t = sorted(times[1:])                 # 첫 회는 준비 시간이 섞여 빼고 계산
+        print(f"검출 시간 ({client.backend}): 평균 {sum(t) / len(t):.1f} ms, 최소 {t[0]:.1f}, 최대 {t[-1]:.1f} "
+              f"(첫 회 제외 {len(t)}회)")
 
 
 def find_arduino_port():
@@ -431,7 +608,17 @@ def main():
                         help="YOLO 모델 경로 (.engine / .onnx / .pt)")
     parser.add_argument("--camera", default="0", help="카메라 번호 또는 영상 경로")
     parser.add_argument("--show-json", action="store_true", help="LLM 응답 JSON 원문 출력")
+    parser.add_argument("--vision-test", type=int, metavar="N",
+                        help="LLM·Arduino 없이 카메라 + YOLO만 N번 돌려 인식 결과와 검출 시간 출력")
     args = parser.parse_args()
+
+    if args.vision_test:
+        client = make_real_vision(args.vision_model, args.camera)
+        try:
+            vision_test(client, args.vision_test)
+        finally:
+            client.close()
+        return
 
     if args.fake:
         dev = FakeArduino()
