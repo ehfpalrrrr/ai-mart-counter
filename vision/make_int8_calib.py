@@ -5,6 +5,8 @@ from typing import List, Optional
 
 import cv2
 import numpy as np
+import pycuda.autoinit  # noqa: F401
+import pycuda.driver as cuda
 import tensorrt as trt
 
 
@@ -119,7 +121,7 @@ def build_calibration_cache(
 
     config = builder.create_builder_config()
     config.set_flag(trt.BuilderFlag.INT8)
-    config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, 1 << 30)  # 1GB
+    config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, 512 * 1024 * 1024)
 
     profile = builder.create_optimization_profile()
     profile.set_shape(

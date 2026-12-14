@@ -1,0 +1,35 @@
+[
+  {
+    "precision": "FP32",
+    "samples": 30,
+    "ram_mean_mb": 1146,
+    "ram_max_mb": 1146,
+    "ram_increase_mb": 144,
+    "power_mean_w": 15.579,
+    "power_max_w": 16.045,
+    "power_increase_w": 10.928,
+    "gpu_mean_pct": 81.73
+  },
+  {
+    "precision": "FP16",
+    "samples": 30,
+    "ram_mean_mb": 1238.8,
+    "ram_max_mb": 1246,
+    "ram_increase_mb": 236.8,
+    "power_mean_w": 14.076,
+    "power_max_w": 15.163,
+    "power_increase_w": 9.425,
+    "gpu_mean_pct": 77.07
+  },
+  {
+    "precision": "INT8",
+    "samples": 30,
+    "ram_mean_mb": 1171.97,
+    "ram_max_mb": 1175,
+    "ram_increase_mb": 169.97,
+    "power_mean_w": 10.353,
+    "power_max_w": 10.691,
+    "power_increase_w": 5.702,
+    "gpu_mean_pct": 71.57
+  }
+]
