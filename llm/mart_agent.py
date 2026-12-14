@@ -30,6 +30,8 @@ ITEMS_PATH = os.environ.get("MART_ITEMS", os.path.join(HERE, "..", "items.json")
 MAX_QTY = 5             # 한 번에 담고 뺄 수 있는 최대 수량
 CONFIRM_TIMEOUT = 15    # 결제 확인 버튼을 기다리는 시간 (초)
 GATE_OPEN_SEC = 3       # 차단봉을 올려 두는 시간 (초)
+CUSTOMER_ROI = (0.0, 0.0, 1.0, 0.5)   # 손님 영역 (x1, y1, x2, y2, 화면 비율). vision.py 기본 0.35는 우리 카메라 각도에서 사람 중심이 0.35~0.44로 찍혀 넓혔다 (12-14)
+PERSON_CONF = 0.45                    # 손님(person) 인식에만 쓰는 신뢰도 기준. 물건 스캔 기준(vision.py 0.6)은 그대로 (12-14 측정: 사람 0.47~0.88)
 KEEP_TURNS = 4          # LLM에 넘기는 최근 대화 수 (손님 말 기준). 길면 context(-c)를 넘어 서버가 거부한다
 DISCOUNTS = {}          # 할인 규칙. 예: {"toothbrush": (2, 500)} = 칫솔 2개 이상이면 500원 할인
 
@@ -568,7 +570,19 @@ def make_real_vision(model_path, camera="0", imgsz=640, det_conf=0.25):
             print(f"   [YOLO] {backend} 검출 {timing['ms']:.1f} ms")
         return dets
 
-    client = MartVisionClient(VisionPipeline(items_path=ITEMS_PATH), detect_fn, camera_source=camera)
+    client = MartVisionClient(VisionPipeline(items_path=ITEMS_PATH, customer_roi=CUSTOMER_ROI),
+                              detect_fn, camera_source=camera)
+    # 손님 인식만 낮은 신뢰도 기준으로 판단한다 (같은 카메라·같은 YOLO 결과, 기준값만 다름)
+    person_pipe = VisionPipeline(items_path=ITEMS_PATH, customer_roi=CUSTOMER_ROI, conf_threshold=PERSON_CONF)
+
+    def person_present():
+        t0 = time.perf_counter()
+        with client._lock:
+            frame = client._read_latest_frame()
+            res = person_pipe.person_present(frame=frame, detections=client.detect_fn(frame))
+        res["ms"] = round((time.perf_counter() - t0) * 1000.0, 3)
+        return res
+    client.person_present = person_present
     if not client.open():
         sys.exit(f"카메라를 열 수 없습니다: {camera}")
     client.detect_timing, client.backend = timing, backend
@@ -583,7 +597,7 @@ def vision_test(client, n, light=600):
     for i in range(n):
         res = client.scan_item(light)
         times.append(client.detect_timing["ms"])
-        who = client.person_present()          # 손님 영역(화면 위쪽 35%)에 사람이 보이는지
+        who = client.person_present()          # 손님 영역(화면 위쪽 CUSTOMER_ROI)에 사람이 보이는지
         print(f"[{i + 1:2d}] {res['label']!s:<10} conf {res['conf']:.2f}  reliable {res['reliable']!s:<5}  "
               f"검출 {times[-1]:6.1f} ms  (카메라 포함 {res['ms']:.0f} ms)  |  손님 {who['person']} {who['conf']:.2f}")
     if n > 1:
