@@ -44,7 +44,19 @@ LLM에 제공하는 함수 (`약속.md` 4번). LLM이 준 인자는 실행 전�
 
 ### 센서·액추에이터와 핀 연결표
 
-(팀원 1 작성 예정)
+| 부품 | 종류 | Arduino 핀 | 연결 | 하는 일 |
+| --- | --- | --- | --- | --- |
+| 버튼 | 입력 | D6 | 한 다리 D6, 다른 다리 GND (내부 풀업) | 스캔 요청, 결제 확인 (30 ms 디바운스) |
+| PIR 인체감지 HC-SR501 | 입력 | D2 | VCC 5V, OUT D2, GND | 손님 도착·이탈 감지 |
+| 조도센서 CdS | 입력 | A0 | 5V – CdS – A0 – 10kΩ – GND | 스캔 전 밝기 확인 (어두우면 스캔 실패) |
+| 서보 SG90 | 출력 | D9 | 갈색 GND, 빨강 5V, 주황 D9 | 출구 차단봉 열기·닫기 |
+| 능동 부저 | 출력 | D8 | + D8, − GND | 경고음 1~5번 |
+| LED | 출력 | D7 | D7 – 330Ω – LED – GND | 결제 완료 표시 |
+
+- 보드: Arduino Uno, USB 시리얼 115200. 스케치는 `arduino/mart_counter/mart_counter.ino` (라이브러리: Servo).
+- 브레드보드 전원줄이 가운데서 끊긴 보드는 +끼리, −끼리 점퍼로 이어야 한다.
+- PIR은 켠 뒤 약 1분 기다려야 안정된다. 뒤의 Tx 나사로 유지 시간, Sx 나사로 감지 거리를 조절한다.
+- 서보 받침과 PIR 받침은 나사 없이 끼우는 3D 출력물을 쓴다.
 
 ### 통신
 
@@ -146,7 +158,28 @@ chmod +x start_server.sh
 
 1. llama-server 켜기: `llm/start_server.sh ft-mart` (5절)
 2. 전문가 모델 준비: (팀원 2 작성 예정)
-3. 메인 앱 `bridge/bridge.py` 실행: (팀원 1 작성 예정)
+3. 메인 앱 `bridge/bridge.py` 실행: 3. 메인 앱 `bridge/bridge.py` 실행 (llama-server가 켜진 상태에서, 저장소 맨 위에서 실행)
+
+```bash
+cd ~/ai-mart-counter
+python3 bridge/bridge.py --port /dev/ttyACM0 --real-vision   # Arduino + 카메라 + LLM 전부 실제
+python3 bridge/bridge.py --port /dev/ttyACM0                 # Arduino만 실제, 카메라는 가짜
+python3 bridge/bridge.py --fake                              # Arduino·카메라 없이 (b=버튼, p=PIR ON, o=PIR OFF)
+```
+
+| 옵션 | 내용 | 기본값 |
+| --- | --- | --- |
+| `--port` | Arduino 시리얼 포트 | 생략하면 자동 탐색 |
+| `--fake` | Arduino 없이 가짜 장치 사용 | |
+| `--real-vision` | 실제 카메라 + YOLO 사용 | |
+| `--vision-model` | YOLO 모델 경로 (`.engine`이면 TensorRT로 실행) | `vision/engines/yolo11n_fp16.engine` |
+| `--camera` | 카메라 번호 | `0` |
+| `--url` | llama-server 주소 | `http://localhost:8080` |
+
+- 시작하면 `아두이노: READY`, `TensorRT 엔진 (GPU)`, `MQTT 연결됨`이 뜨는지 확인한다.
+- 손님 말은 웹페이지(cmd)로 보내거나 이 터미널에 직접 입력한다 (예: `결제할게`). 인터넷이 없을 때도 터미널 입력으로 동작한다.
+- 끄기: `q` 또는 `Ctrl+C`
+
 
 LLM만 따로 시험할 때 (Arduino·카메라 없이):
 
@@ -215,7 +248,7 @@ test 세트 200문항의 첫 함수 호출을 채점하고, 결과를 `results_<
 
 | 팀원 | 담당 역할 (구체적 작업·산출물) |
 | --- | --- |
-| 팀원 1 | (팀원 1 작성 예정) |
+| 팀원 1 | 하드웨어 구성·배선(버튼, PIR, CdS, 서보, 부저, LED)과 Arduino 스케치(`arduino/mart_counter/mart_counter.ino`), 메인 앱 `bridge/bridge.py`(시리얼·카메라·LLM·MQTT 연결, PIR+카메라 센서 융합, 결제 안내 웹 전송, 시리얼 자동 재연결), 계산대 모형·설계도와 3D 출력물(서보·PIR 받침, 차단봉), Arduino 단위 시험과 전체 루프 통합 시험 |
 | 팀원 2 | (팀원 2 작성 예정) |
 | 팀원 3 | LLM 함수·프롬프트 설계와 에이전트(`llm/mart_agent.py`), 학습 데이터 생성기(`make_train_data_mart.py`), Colab LoRA 파인튜닝 노트북·GGUF 배포, Jetson 튜닝 전후 평가(`fc_eval_mart.py`), MQTT 모듈(`mqtt/mqtt_link.py`), GitHub 저장소 관리·README |
 | 공동 | 사진 test 세트 촬영 (3명) |
