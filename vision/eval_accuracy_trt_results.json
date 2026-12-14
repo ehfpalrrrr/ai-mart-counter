@@ -1,0 +1,440 @@
+[
+  {
+    "precision": "FP32",
+    "total": 15,
+    "correct": 8,
+    "accuracy_pct": 53.33,
+    "reliable_acc_pct": 40.0,
+    "mean_ms": 32.6,
+    "p95_ms": 34.77,
+    "details": [
+      {
+        "image": "vision/test_images/cup/KakaoTalk_Photo_2026-12-09-00-40-23 008.jpeg",
+        "gt": "cup",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 39.26
+      },
+      {
+        "image": "vision/test_images/cup/KakaoTalk_Photo_2026-12-09-00-40-23 009.jpeg",
+        "gt": "cup",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 32.22
+      },
+      {
+        "image": "vision/test_images/cup/KakaoTalk_Photo_2026-12-09-00-40-23 010.jpeg",
+        "gt": "cup",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 31.97
+      },
+      {
+        "image": "vision/test_images/mouse/KakaoTalk_20261207_213917328_16.jpg",
+        "gt": "mouse",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 32.45
+      },
+      {
+        "image": "vision/test_images/mouse/KakaoTalk_20261207_213917328_17.jpg",
+        "gt": "mouse",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 31.89
+      },
+      {
+        "image": "vision/test_images/mouse/KakaoTalk_20261207_213917328_18.jpg",
+        "gt": "mouse",
+        "pred": "mouse",
+        "conf": 0.8232,
+        "reliable": true,
+        "correct": true,
+        "ms": 31.69
+      },
+      {
+        "image": "vision/test_images/scissors/KakaoTalk_Photo_2026-12-09-00-38-47 007.jpeg",
+        "gt": "scissors",
+        "pred": "scissors",
+        "conf": 0.9493,
+        "reliable": true,
+        "correct": true,
+        "ms": 32.73
+      },
+      {
+        "image": "vision/test_images/scissors/KakaoTalk_Photo_2026-12-09-00-38-47 008.jpeg",
+        "gt": "scissors",
+        "pred": "scissors",
+        "conf": 0.9091,
+        "reliable": true,
+        "correct": true,
+        "ms": 31.81
+      },
+      {
+        "image": "vision/test_images/scissors/KakaoTalk_Photo_2026-12-09-00-38-47 009.jpeg",
+        "gt": "scissors",
+        "pred": "scissors",
+        "conf": 0.92,
+        "reliable": true,
+        "correct": true,
+        "ms": 32.16
+      },
+      {
+        "image": "vision/test_images/tie/KakaoTalk_Photo_2026-12-10-13-59-20.jpeg",
+        "gt": "tie",
+        "pred": "tie",
+        "conf": 0.7643,
+        "reliable": true,
+        "correct": true,
+        "ms": 32.28
+      },
+      {
+        "image": "vision/test_images/tie/KakaoTalk_Photo_2026-12-10-13-59-28.jpeg",
+        "gt": "tie",
+        "pred": "tie",
+        "conf": 0.7424,
+        "reliable": true,
+        "correct": true,
+        "ms": 32.85
+      },
+      {
+        "image": "vision/test_images/tie/KakaoTalk_Photo_2026-12-10-13-59-36.jpeg",
+        "gt": "tie",
+        "pred": "tie",
+        "conf": 0.5356,
+        "reliable": false,
+        "correct": true,
+        "ms": 31.88
+      },
+      {
+        "image": "vision/test_images/toothbrush/KakaoTalk_20261207_214540919_17.jpg",
+        "gt": "toothbrush",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 32.03
+      },
+      {
+        "image": "vision/test_images/toothbrush/KakaoTalk_20261207_214540919_18.jpg",
+        "gt": "toothbrush",
+        "pred": "toothbrush",
+        "conf": 0.5963,
+        "reliable": false,
+        "correct": true,
+        "ms": 31.63
+      },
+      {
+        "image": "vision/test_images/toothbrush/KakaoTalk_20261207_214540919_19.jpg",
+        "gt": "toothbrush",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 32.11
+      }
+    ]
+  },
+  {
+    "precision": "FP16",
+    "total": 15,
+    "correct": 8,
+    "accuracy_pct": 53.33,
+    "reliable_acc_pct": 40.0,
+    "mean_ms": 22.47,
+    "p95_ms": 23.74,
+    "details": [
+      {
+        "image": "vision/test_images/cup/KakaoTalk_Photo_2026-12-09-00-40-23 008.jpeg",
+        "gt": "cup",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 24.07
+      },
+      {
+        "image": "vision/test_images/cup/KakaoTalk_Photo_2026-12-09-00-40-23 009.jpeg",
+        "gt": "cup",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 22.13
+      },
+      {
+        "image": "vision/test_images/cup/KakaoTalk_Photo_2026-12-09-00-40-23 010.jpeg",
+        "gt": "cup",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 22.59
+      },
+      {
+        "image": "vision/test_images/mouse/KakaoTalk_20261207_213917328_16.jpg",
+        "gt": "mouse",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 21.69
+      },
+      {
+        "image": "vision/test_images/mouse/KakaoTalk_20261207_213917328_17.jpg",
+        "gt": "mouse",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 21.82
+      },
+      {
+        "image": "vision/test_images/mouse/KakaoTalk_20261207_213917328_18.jpg",
+        "gt": "mouse",
+        "pred": "mouse",
+        "conf": 0.8233,
+        "reliable": true,
+        "correct": true,
+        "ms": 22.2
+      },
+      {
+        "image": "vision/test_images/scissors/KakaoTalk_Photo_2026-12-09-00-38-47 007.jpeg",
+        "gt": "scissors",
+        "pred": "scissors",
+        "conf": 0.9489,
+        "reliable": true,
+        "correct": true,
+        "ms": 22.53
+      },
+      {
+        "image": "vision/test_images/scissors/KakaoTalk_Photo_2026-12-09-00-38-47 008.jpeg",
+        "gt": "scissors",
+        "pred": "scissors",
+        "conf": 0.9093,
+        "reliable": true,
+        "correct": true,
+        "ms": 22.08
+      },
+      {
+        "image": "vision/test_images/scissors/KakaoTalk_Photo_2026-12-09-00-38-47 009.jpeg",
+        "gt": "scissors",
+        "pred": "scissors",
+        "conf": 0.9202,
+        "reliable": true,
+        "correct": true,
+        "ms": 22.26
+      },
+      {
+        "image": "vision/test_images/tie/KakaoTalk_Photo_2026-12-10-13-59-20.jpeg",
+        "gt": "tie",
+        "pred": "tie",
+        "conf": 0.7691,
+        "reliable": true,
+        "correct": true,
+        "ms": 22.39
+      },
+      {
+        "image": "vision/test_images/tie/KakaoTalk_Photo_2026-12-10-13-59-28.jpeg",
+        "gt": "tie",
+        "pred": "tie",
+        "conf": 0.7417,
+        "reliable": true,
+        "correct": true,
+        "ms": 22.65
+      },
+      {
+        "image": "vision/test_images/tie/KakaoTalk_Photo_2026-12-10-13-59-36.jpeg",
+        "gt": "tie",
+        "pred": "tie",
+        "conf": 0.5351,
+        "reliable": false,
+        "correct": true,
+        "ms": 23.59
+      },
+      {
+        "image": "vision/test_images/toothbrush/KakaoTalk_20261207_214540919_17.jpg",
+        "gt": "toothbrush",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 22.78
+      },
+      {
+        "image": "vision/test_images/toothbrush/KakaoTalk_20261207_214540919_18.jpg",
+        "gt": "toothbrush",
+        "pred": "toothbrush",
+        "conf": 0.5927,
+        "reliable": false,
+        "correct": true,
+        "ms": 22.11
+      },
+      {
+        "image": "vision/test_images/toothbrush/KakaoTalk_20261207_214540919_19.jpg",
+        "gt": "toothbrush",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 22.19
+      }
+    ]
+  },
+  {
+    "precision": "INT8",
+    "total": 15,
+    "correct": 6,
+    "accuracy_pct": 40.0,
+    "reliable_acc_pct": 20.0,
+    "mean_ms": 20.38,
+    "p95_ms": 21.43,
+    "details": [
+      {
+        "image": "vision/test_images/cup/KakaoTalk_Photo_2026-12-09-00-40-23 008.jpeg",
+        "gt": "cup",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 21.29
+      },
+      {
+        "image": "vision/test_images/cup/KakaoTalk_Photo_2026-12-09-00-40-23 009.jpeg",
+        "gt": "cup",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 21.77
+      },
+      {
+        "image": "vision/test_images/cup/KakaoTalk_Photo_2026-12-09-00-40-23 010.jpeg",
+        "gt": "cup",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 19.58
+      },
+      {
+        "image": "vision/test_images/mouse/KakaoTalk_20261207_213917328_16.jpg",
+        "gt": "mouse",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 20.51
+      },
+      {
+        "image": "vision/test_images/mouse/KakaoTalk_20261207_213917328_17.jpg",
+        "gt": "mouse",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 19.44
+      },
+      {
+        "image": "vision/test_images/mouse/KakaoTalk_20261207_213917328_18.jpg",
+        "gt": "mouse",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 20.45
+      },
+      {
+        "image": "vision/test_images/scissors/KakaoTalk_Photo_2026-12-09-00-38-47 007.jpeg",
+        "gt": "scissors",
+        "pred": "scissors",
+        "conf": 0.3089,
+        "reliable": false,
+        "correct": true,
+        "ms": 20.0
+      },
+      {
+        "image": "vision/test_images/scissors/KakaoTalk_Photo_2026-12-09-00-38-47 008.jpeg",
+        "gt": "scissors",
+        "pred": "scissors",
+        "conf": 0.3452,
+        "reliable": false,
+        "correct": true,
+        "ms": 20.96
+      },
+      {
+        "image": "vision/test_images/scissors/KakaoTalk_Photo_2026-12-09-00-38-47 009.jpeg",
+        "gt": "scissors",
+        "pred": "scissors",
+        "conf": 0.2722,
+        "reliable": false,
+        "correct": true,
+        "ms": 20.03
+      },
+      {
+        "image": "vision/test_images/tie/KakaoTalk_Photo_2026-12-10-13-59-20.jpeg",
+        "gt": "tie",
+        "pred": "tie",
+        "conf": 0.8598,
+        "reliable": true,
+        "correct": true,
+        "ms": 20.88
+      },
+      {
+        "image": "vision/test_images/tie/KakaoTalk_Photo_2026-12-10-13-59-28.jpeg",
+        "gt": "tie",
+        "pred": "tie",
+        "conf": 0.9064,
+        "reliable": true,
+        "correct": true,
+        "ms": 19.95
+      },
+      {
+        "image": "vision/test_images/tie/KakaoTalk_Photo_2026-12-10-13-59-36.jpeg",
+        "gt": "tie",
+        "pred": "tie",
+        "conf": 0.6999,
+        "reliable": true,
+        "correct": true,
+        "ms": 20.77
+      },
+      {
+        "image": "vision/test_images/toothbrush/KakaoTalk_20261207_214540919_17.jpg",
+        "gt": "toothbrush",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 19.57
+      },
+      {
+        "image": "vision/test_images/toothbrush/KakaoTalk_20261207_214540919_18.jpg",
+        "gt": "toothbrush",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 20.53
+      },
+      {
+        "image": "vision/test_images/toothbrush/KakaoTalk_20261207_214540919_19.jpg",
+        "gt": "toothbrush",
+        "pred": null,
+        "conf": 0.0,
+        "reliable": false,
+        "correct": false,
+        "ms": 19.93
+      }
+    ]
+  }
+]
